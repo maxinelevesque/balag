@@ -1,0 +1,167 @@
+id = "held"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -3]
+gate = "note"
+levels = [0, 1, 0.75, 0]
+seconds = [0.03, 0.3, 0.7]
+sustain_node = 2
+type = "segments"
+
+[envelopes.timbre]
+curves = ["linear", -3, -3, -3]
+gate = "note"
+levels = [0, 0.25, 1, 0.3, 0]
+seconds = [0.15, 0.8, 0.7, 0.6]
+sustain_node = 3
+type = "segments"
+
+[macros]
+
+[macros.brightness]
+
+[[macros.brightness.routes]]
+maximum = 0.45
+minimum = 0
+target = "color"
+
+[[macros.brightness.routes]]
+maximum = 4000
+minimum = 900
+target = "cutoff"
+
+[[modulation_routes]]
+id = "spectral-arc"
+amount = 0.5
+mode = "add"
+source = "timbre"
+target = "color"
+
+[[modulation_routes]]
+id = "touch-color"
+amount = 1200
+mode = "add"
+source = "touch"
+target = "cutoff"
+
+[[modulation_routes]]
+id = "delayed-vibrato"
+amount = 0.08
+mode = "add"
+source = "vibrato"
+target = "$pitch_semitones"
+
+[modulators]
+
+[modulators.timbre]
+envelope = "timbre"
+shape = "envelope"
+time_origin = "note"
+
+[modulators.touch]
+curve = 1.2
+shape = "touch"
+
+[modulators.vibrato]
+delay_seconds = 0.45
+fade_seconds = 0.6
+rate_hz = 5.1
+shape = "sine"
+time_origin = "note"
+
+[parameters]
+
+[parameters.brightness]
+default = 0.5
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.color]
+default = 0.1
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.cutoff]
+default = 1200
+max = 10000
+min = 200
+unit = "hz"
+
+[quality]
+oversample = 4
+
+[spectrum]
+frames = ["round", "hollow", "light"]
+gain = 0.75
+kind = "wavetable"
+position = "$param:color"
+
+[[wave_processors]]
+id = "breathing-filter"
+frequency = "$param:cutoff"
+kind = "lowpass"
+rq = 0.65
+
+[wavetables]
+
+[wavetables.hollow]
+
+[[wavetables.hollow.partials]]
+harmonic = 1
+level = 0.6
+
+[[wavetables.hollow.partials]]
+harmonic = 3
+level = 0.23
+
+[[wavetables.hollow.partials]]
+harmonic = 5
+level = 0.12
+
+[[wavetables.hollow.partials]]
+harmonic = 7
+level = 0.05
+
+[wavetables.light]
+
+[[wavetables.light.partials]]
+harmonic = 1
+level = 0.46
+
+[[wavetables.light.partials]]
+harmonic = 2
+level = 0.2
+
+[[wavetables.light.partials]]
+harmonic = 3
+level = 0.13
+
+[[wavetables.light.partials]]
+harmonic = 4
+level = 0.09
+
+[[wavetables.light.partials]]
+harmonic = 6
+level = 0.07
+
+[[wavetables.light.partials]]
+harmonic = 8
+level = 0.05
+
+[wavetables.round]
+
+[[wavetables.round.partials]]
+harmonic = 1
+level = 0.85
+
+[[wavetables.round.partials]]
+harmonic = 2
+level = 0.15

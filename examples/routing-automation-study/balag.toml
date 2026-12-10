@@ -1,0 +1,17 @@
+schema_version = 7
+title = "Moving glass — continuous send/return gain study"
+tempo = 120
+bars = 4
+seed = 7701
+sample_rate = 24000
+master_gain_db = -6
+
+[[buses]]
+id = "glass"
+# The lane replaces this static return gain.
+gain_db = -9
+return_automation = [[1, -18], [2, -12], [3, -3], [4, -18], [5, -18]]
+effects = [
+  { id = "body", op = "saturate", drive_db = 12, output_gain_db = -6 },
+  { id = "echo", op = "delay", time_beats = 0.75, taps = 4, decay = 0.5, wet = 1 },
+]

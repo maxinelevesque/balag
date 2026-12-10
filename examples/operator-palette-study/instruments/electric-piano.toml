@@ -1,0 +1,174 @@
+id = "electric-piano"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -5]
+gate = "note"
+levels = [0, 1, 0.8, 0]
+seconds = [0.006, 0.2, 0.8]
+sustain_node = 2
+type = "segments"
+
+[envelopes.carrier]
+curves = ["linear", -3, -5]
+gate = "one_shot"
+levels = [0, 1, 0.42, 0]
+seconds = [0.003, 0.6, 3.0]
+type = "segments"
+
+[envelopes.mod]
+curves = ["linear", -5, -6]
+gate = "one_shot"
+levels = [0, 1, 0.15, 0]
+seconds = [0.002, 0.25, 1.1]
+type = "segments"
+
+[envelopes.spark]
+curves = ["linear", -4, -6]
+gate = "one_shot"
+levels = [0, 1, 0.1, 0]
+seconds = [0.001, 0.08, 0.55]
+type = "segments"
+
+[macros]
+
+[macros.brightness]
+
+[[macros.brightness.routes]]
+maximum = 4.375
+minimum = 0.875
+target = "index"
+
+[[operators]]
+id = "op1"
+detune_cents = -1
+envelope = "mod"
+level = 0.85
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -4
+
+[operators.touch]
+curve = 1.3
+floor = 0.15
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[[operators]]
+id = "op2"
+detune_cents = 0
+envelope = "carrier"
+level = 1
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -1.5
+
+[operators.touch]
+curve = 1
+floor = 0.7
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[[operators]]
+id = "op3"
+detune_cents = 1.5
+envelope = "mod"
+level = 0.3
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -4
+
+[operators.touch]
+curve = 1.3
+floor = 0.15
+
+[operators.tuning]
+mode = "ratio"
+value = 3
+
+[[operators]]
+id = "op4"
+detune_cents = -2
+envelope = "carrier"
+level = 0.45
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -1.5
+
+[operators.touch]
+curve = 1
+floor = 0.7
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[[operators]]
+id = "op5"
+detune_cents = -0.7
+envelope = "spark"
+level = 0.055
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -4
+
+[operators.touch]
+curve = 1.3
+floor = 0.15
+
+[operators.tuning]
+mode = "ratio"
+value = 14
+
+[[operators]]
+id = "op6"
+detune_cents = 2
+envelope = "carrier"
+level = 0.2
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -1.5
+
+[operators.touch]
+curve = 1
+floor = 0.7
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[parameters]
+
+[parameters.brightness]
+default = 0.5
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.index]
+default = 2.5
+max = 8
+min = 0
+unit = "radians"
+
+[quality]
+oversample = 4
+
+[routing]
+algorithm = "pairs"
+index_radians = "$param:index"

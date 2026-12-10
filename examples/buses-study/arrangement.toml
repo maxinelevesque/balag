@@ -1,0 +1,20 @@
+[[tracks]]
+id = "glass"
+instrument = "glass"
+gain_db = -18
+pan = -0.4
+sends = { glass = -6 }
+effects = [{ id = "air", op = "lowpass", frequency = 5000 }]
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "call"
+
+[[tracks]]
+id = "anchor"
+instrument = "glass"
+gain_db = -21
+pan = 0.4
+sends = { glass = -12 }
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "answer"

@@ -1,0 +1,61 @@
+id = "cloud"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -3]
+gate = "note"
+levels = [0, 1, 0.8, 0]
+seconds = [0.45, 0.7, 1.8]
+sustain_node = 2
+type = "segments"
+
+[granular]
+seed = 89
+density_hz = 30
+duration_seconds = 0.4
+envelope = "hann"
+gain = 0.35
+max_grains = 64
+output_channels = 2
+pan_spread = 0.95
+pitch_ratio = 1
+pitch_spread_semitones = 1.5
+position = 0.08
+position_spread = 0.07
+root_frequency_hz = 440
+sample = "own-piano-material"
+scan_cycles_per_second = 0.012
+
+[[modulation_routes]]
+id = "touch-amplitude"
+amount = 0.7
+mode = "multiply"
+offset = 0.3
+source = "touch"
+target = "$amplitude"
+
+[modulators]
+
+[modulators.touch]
+curve = 1.2
+shape = "touch"
+
+[quality]
+oversample = 4
+
+[[wave_processors]]
+id = "cloud-highpass"
+frequency = 120
+kind = "highpass"
+rq = 0.8
+
+[[wave_processors]]
+id = "cloud-lowpass"
+frequency = 6500
+kind = "lowpass"
+rq = 0.8

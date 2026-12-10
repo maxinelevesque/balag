@@ -1,0 +1,242 @@
+{
+  "schema_version": 2,
+  "id": "passing-current-pose-grid",
+  "coordinate_convention": "right-handed-x-forward-y-left-z-up-yaw-left-pitch-up-roll-right-ear-down-v1",
+  "sample_rate": 48000,
+  "duration_seconds": 21.4285625,
+  "room": {
+    "kind": "free_field"
+  },
+  "receiver": {
+    "kind": "sofa_hrtf_v1",
+    "dataset_sha256": "2768ac841213a7ae11d1ea7fd0f25a69b39216102dc5dd913ea6ba0f0dc57e28",
+    "timing_policy": "preserve-measurement-window-no-added-flight-time-v1",
+    "distance_policy": "one-metre-inverse-distance-gain-far-field-filter-v1"
+  },
+  "sources": [
+    {
+      "id": "lead",
+      "position_m": [
+        2,
+        0,
+        0.25
+      ],
+      "signal": {
+        "kind": "job_tracks",
+        "source_id": "477758ec173ea93fdc8bfa9a53c1759400543d9f86d83a3824ad90d3ea7a00a8",
+        "tracks": [
+          "lead"
+        ],
+        "channel_policy": "identical-stereo-first-channel-v1"
+      }
+    },
+    {
+      "id": "piano",
+      "position_m": [
+        1.4,
+        1.4,
+        0.4
+      ],
+      "signal": {
+        "kind": "job_tracks",
+        "source_id": "477758ec173ea93fdc8bfa9a53c1759400543d9f86d83a3824ad90d3ea7a00a8",
+        "tracks": [
+          "piano"
+        ],
+        "channel_policy": "identical-stereo-first-channel-v1"
+      }
+    },
+    {
+      "id": "rhythm",
+      "position_m": [
+        1.8,
+        -1.2,
+        0
+      ],
+      "signal": {
+        "kind": "job_tracks",
+        "source_id": "477758ec173ea93fdc8bfa9a53c1759400543d9f86d83a3824ad90d3ea7a00a8",
+        "tracks": [
+          "bass",
+          "kick",
+          "snare"
+        ],
+        "channel_policy": "identical-stereo-first-channel-v1"
+      }
+    },
+    {
+      "id": "hat",
+      "position_m": [
+        -1.8,
+        -1.4,
+        0.7
+      ],
+      "signal": {
+        "kind": "job_tracks",
+        "source_id": "477758ec173ea93fdc8bfa9a53c1759400543d9f86d83a3824ad90d3ea7a00a8",
+        "tracks": [
+          "hat"
+        ],
+        "channel_policy": "identical-stereo-first-channel-v1"
+      }
+    }
+  ],
+  "poses": [
+    {
+      "id": "left-yaw-000",
+      "position_m": [
+        0,
+        0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "left-yaw-090",
+      "position_m": [
+        0,
+        0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 90,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "left-yaw-180",
+      "position_m": [
+        0,
+        0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 180,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "left-yaw-270",
+      "position_m": [
+        0,
+        0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 270,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "center-yaw-000",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "center-yaw-090",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 90,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "center-yaw-180",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 180,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "center-yaw-270",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 270,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "right-yaw-000",
+      "position_m": [
+        0,
+        -0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "right-yaw-090",
+      "position_m": [
+        0,
+        -0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 90,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "right-yaw-180",
+      "position_m": [
+        0,
+        -0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 180,
+        "pitch": 0,
+        "roll": 0
+      }
+    },
+    {
+      "id": "right-yaw-270",
+      "position_m": [
+        0,
+        -0.25,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 270,
+        "pitch": 0,
+        "roll": 0
+      }
+    }
+  ]
+}

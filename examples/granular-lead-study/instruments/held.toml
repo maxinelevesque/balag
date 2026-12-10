@@ -1,0 +1,83 @@
+id = "held"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -3]
+gate = "note"
+levels = [0, 1, 0.8, 0]
+seconds = [0.08, 0.4, 1.5]
+sustain_node = 2
+type = "segments"
+
+[granular]
+seed = 89
+density_hz = "$param:density"
+duration_seconds = 0.24
+envelope = "hann"
+gain = 0.5
+max_grains = 64
+output_channels = 2
+pan_spread = 0.7
+pitch_ratio = 1
+pitch_spread_semitones = 0.25
+position = "$param:position"
+position_spread = 0.03
+root_frequency_hz = 440
+sample = "own-piano-material"
+scan_cycles_per_second = 0.008
+
+[macros]
+
+[macros.bloom]
+
+[[macros.bloom.routes]]
+maximum = 36
+minimum = 12
+target = "density"
+
+[[macros.bloom.routes]]
+maximum = 0.12
+minimum = 0.02
+target = "position"
+
+[[modulation_routes]]
+id = "touch-amplitude"
+amount = 0.7
+mode = "multiply"
+offset = 0.3
+source = "touch"
+target = "$amplitude"
+
+[modulators]
+
+[modulators.touch]
+curve = 1.2
+shape = "touch"
+
+[parameters]
+
+[parameters.bloom]
+default = 0.5
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.density]
+default = 28
+max = 40
+min = 8
+unit = "hz"
+
+[parameters.position]
+default = 0.045
+max = 0.18
+min = 0
+unit = "dimensionless"
+
+[quality]
+oversample = 4

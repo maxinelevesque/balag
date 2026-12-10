@@ -1,0 +1,3845 @@
+{
+  "catalog_id": "dd7126bb3aede167cddf85367240d8694b39e2a91e4ad3741981eb3c77332d14",
+  "contract": "patch-catalog-v1",
+  "entries": [
+    {
+      "category": "instrument",
+      "controls": {
+        "cutoff": {
+          "default": 700,
+          "max": 10000,
+          "min": 150,
+          "unit": "hz"
+        },
+        "level": {
+          "default": 0.6,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.35,
+              0
+            ],
+            "seconds": [
+              0.004,
+              0.12,
+              0.5
+            ],
+            "type": "segments"
+          },
+          "tone": {
+            "curves": [
+              -4,
+              "linear"
+            ],
+            "gate": "one_shot",
+            "levels": [
+              1,
+              0.25,
+              0
+            ],
+            "seconds": [
+              0.025,
+              0.4
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "strike",
+        "modulation_routes": [
+          {
+            "amount": 7000,
+            "id": "transient",
+            "mode": "add",
+            "source": "tone",
+            "target": "cutoff"
+          },
+          {
+            "amount": 1200,
+            "id": "brightness",
+            "mode": "add",
+            "source": "touch",
+            "target": "cutoff"
+          },
+          {
+            "amount": 0.6,
+            "id": "expression",
+            "mode": "multiply",
+            "offset": 0.4,
+            "source": "touch",
+            "target": "$amplitude"
+          }
+        ],
+        "modulators": {
+          "tone": {
+            "envelope": "tone",
+            "shape": "envelope",
+            "time_origin": "note"
+          },
+          "touch": {
+            "curve": 1.3,
+            "shape": "touch"
+          }
+        },
+        "nodes": [
+          {
+            "frequency": "$frequency",
+            "id": "osc",
+            "op": "saw"
+          },
+          {
+            "frequency": "$param:cutoff",
+            "id": "filter",
+            "input": "osc",
+            "op": "lowpass"
+          },
+          {
+            "a": "filter",
+            "b": "$param:level",
+            "id": "gain",
+            "op": "multiply"
+          }
+        ],
+        "output": "gain",
+        "parameters": {
+          "cutoff": {
+            "default": 700,
+            "max": 10000,
+            "min": 150,
+            "unit": "hz"
+          },
+          "level": {
+            "default": 0.6,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration_id": "ca258dafc76cfd22605145c5f81f956b1e39bd88917950abeb45307a5bbd3b1c",
+      "family": "expression",
+      "id": "expression-strike",
+      "kind": "graph",
+      "macro_names": [],
+      "minimum_source_version": 9,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5e5c52ab9ee4b53521779c65e6af05a33d5cbe56",
+        "path": "examples/expression-controls-study/instruments/strike.toml",
+        "selector": "strike",
+        "sha256": "abd102fbfc7281c2e0011419563d022474f391fb3a1fd70610dec69b2b06cc5c"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase1-v1/ACCEPTANCE.md",
+        "phase": 1,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "cutoff": {
+          "default": 700,
+          "max": 10000,
+          "min": 150,
+          "unit": "hz"
+        },
+        "level": {
+          "default": 0.6,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "motion": {
+          "default": 0.7,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "vibrato-depth": {
+          "default": 0.2,
+          "max": 0.5,
+          "min": 0,
+          "unit": "semitones"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -4,
+              "linear",
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.7,
+              0.5,
+              0
+            ],
+            "seconds": [
+              0.06,
+              0.2,
+              0.3,
+              0.8
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          }
+        },
+        "id": "held",
+        "macros": {
+          "motion": {
+            "routes": [
+              {
+                "maximum": 0.35,
+                "minimum": 0,
+                "target": "vibrato-depth"
+              },
+              {
+                "maximum": 4500,
+                "minimum": 1200,
+                "target": "cutoff"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": "$param:vibrato-depth",
+            "id": "vibrato",
+            "mode": "add",
+            "source": "vibrato",
+            "target": "$pitch_semitones"
+          }
+        ],
+        "modulators": {
+          "vibrato": {
+            "delay_seconds": 0.4,
+            "fade_seconds": 0.6,
+            "rate_hz": 5.5,
+            "shape": "sine",
+            "time_origin": "note"
+          }
+        },
+        "nodes": [
+          {
+            "frequency": "$frequency",
+            "id": "osc",
+            "op": "saw"
+          },
+          {
+            "frequency": "$param:cutoff",
+            "id": "filter",
+            "input": "osc",
+            "op": "lowpass"
+          },
+          {
+            "a": "filter",
+            "b": "$param:level",
+            "id": "gain",
+            "op": "multiply"
+          }
+        ],
+        "output": "gain",
+        "parameters": {
+          "cutoff": {
+            "default": 700,
+            "max": 10000,
+            "min": 150,
+            "unit": "hz"
+          },
+          "level": {
+            "default": 0.6,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "motion": {
+            "default": 0.7,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "vibrato-depth": {
+            "default": 0.2,
+            "max": 0.5,
+            "min": 0,
+            "unit": "semitones"
+          }
+        }
+      },
+      "declaration_id": "a03cee912a40e5f8e2b51a59a3bdd69257625e36884abf5399e1b58470128fa4",
+      "family": "expression",
+      "id": "expression-held",
+      "kind": "graph",
+      "macro_names": [
+        "motion"
+      ],
+      "minimum_source_version": 9,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5e5c52ab9ee4b53521779c65e6af05a33d5cbe56",
+        "path": "examples/expression-controls-study/instruments/held.toml",
+        "selector": "held",
+        "sha256": "052199993fbc6be4846a999d5be823ecb953e3a4c86c463cd7cac308def3b48a"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase1-v1/ACCEPTANCE.md",
+        "phase": 1,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "cutoff": {
+          "default": 700,
+          "max": 10000,
+          "min": 150,
+          "unit": "hz"
+        },
+        "level": {
+          "default": 0.6,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -2,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              1,
+              0.3,
+              2
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "opening": {
+            "curves": [
+              "linear",
+              -2,
+              3
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              0.25,
+              1,
+              0.5
+            ],
+            "seconds": [
+              3,
+              3,
+              8
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "pad",
+        "modulation_routes": [
+          {
+            "amount": 4200,
+            "id": "opening",
+            "mode": "add",
+            "source": "horizon",
+            "target": "cutoff"
+          },
+          {
+            "amount": 250,
+            "id": "random",
+            "mode": "add",
+            "source": "drift",
+            "target": "cutoff"
+          },
+          {
+            "amount": 400,
+            "id": "register",
+            "mode": "add",
+            "source": "register",
+            "target": "cutoff"
+          },
+          {
+            "amount": 0.035,
+            "id": "drift",
+            "mode": "add",
+            "source": "tuning",
+            "target": "$pitch_semitones"
+          },
+          {
+            "amount": 0.15,
+            "id": "breath",
+            "mode": "add",
+            "source": "breath",
+            "target": "level"
+          }
+        ],
+        "modulators": {
+          "breath": {
+            "rate_hz": 0.25,
+            "shape": "triangle",
+            "time_origin": "project"
+          },
+          "drift": {
+            "rate_hz": 2,
+            "seed": 17,
+            "shape": "sample_hold",
+            "time_origin": "project"
+          },
+          "horizon": {
+            "envelope": "opening",
+            "shape": "envelope",
+            "time_origin": "project"
+          },
+          "register": {
+            "center_midi": 60,
+            "shape": "key",
+            "span_semitones": 12
+          },
+          "tuning": {
+            "rate_hz": 1,
+            "seed": 19,
+            "shape": "random_linear",
+            "time_origin": "note"
+          }
+        },
+        "nodes": [
+          {
+            "frequency": "$frequency",
+            "id": "osc",
+            "op": "saw"
+          },
+          {
+            "frequency": "$param:cutoff",
+            "id": "filter",
+            "input": "osc",
+            "op": "lowpass"
+          },
+          {
+            "a": "filter",
+            "b": "$param:level",
+            "id": "gain",
+            "op": "multiply"
+          }
+        ],
+        "output": "gain",
+        "parameters": {
+          "cutoff": {
+            "default": 700,
+            "max": 10000,
+            "min": 150,
+            "unit": "hz"
+          },
+          "level": {
+            "default": 0.6,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration_id": "401f8d0e275e9f056bb500a200c784825632cbf2b26cacc6aeb23514c22ddd7e",
+      "family": "expression",
+      "id": "expression-pad",
+      "kind": "graph",
+      "macro_names": [],
+      "minimum_source_version": 9,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5e5c52ab9ee4b53521779c65e6af05a33d5cbe56",
+        "path": "examples/expression-controls-study/instruments/pad.toml",
+        "selector": "pad",
+        "sha256": "7599b42803249447a6b400fdeb006d3d72c4d342b42f8d9b9b17c7a96066ad44"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase1-v1/ACCEPTANCE.md",
+        "phase": 1,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "index": {
+          "default": 2.5,
+          "max": 8,
+          "min": 0,
+          "unit": "radians"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -5
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.006,
+              0.2,
+              0.8
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "carrier": {
+            "curves": [
+              "linear",
+              -3,
+              -5
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.42,
+              0
+            ],
+            "seconds": [
+              0.003,
+              0.6,
+              3.0
+            ],
+            "type": "segments"
+          },
+          "mod": {
+            "curves": [
+              "linear",
+              -5,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.15,
+              0
+            ],
+            "seconds": [
+              0.002,
+              0.25,
+              1.1
+            ],
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.1,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.08,
+              0.55
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "electric-piano",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 4.375,
+                "minimum": 0.875,
+                "target": "index"
+              }
+            ]
+          }
+        },
+        "operators": [
+          {
+            "detune_cents": -1,
+            "envelope": "mod",
+            "id": "op1",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.85,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 0,
+            "envelope": "carrier",
+            "id": "op2",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 1,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 1.5,
+            "envelope": "mod",
+            "id": "op3",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.3,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 3
+            }
+          },
+          {
+            "detune_cents": -2,
+            "envelope": "carrier",
+            "id": "op4",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.45,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": -0.7,
+            "envelope": "spark",
+            "id": "op5",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.055,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 14
+            }
+          },
+          {
+            "detune_cents": 2,
+            "envelope": "carrier",
+            "id": "op6",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.2,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          }
+        ],
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "index": {
+            "default": 2.5,
+            "max": 8,
+            "min": 0,
+            "unit": "radians"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "routing": {
+          "algorithm": "pairs",
+          "index_radians": "$param:index"
+        }
+      },
+      "declaration_id": "6bca8cf71a88fe10fdec6fc9b9704c3aac3f6c2b9a455d98b91ff5cce99a8ca2",
+      "family": "operator",
+      "id": "operator-electric-piano",
+      "kind": "operators",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 10,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "fe1f14e77998addb1952fa2152a91e3778df8449",
+        "path": "examples/operator-palette-study/instruments/electric-piano.toml",
+        "selector": "electric-piano",
+        "sha256": "bd732c9f61a629047fe522c668c6293a0166aa69501480c26c5d57fb0bd636b4"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase2-v1/ACCEPTANCE.md",
+        "phase": 2,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "index": {
+          "default": 3.5,
+          "max": 8,
+          "min": 0,
+          "unit": "radians"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -5
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.006,
+              0.2,
+              0.8
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "carrier": {
+            "curves": [
+              "linear",
+              -3,
+              -5
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.45,
+              0
+            ],
+            "seconds": [
+              0.002,
+              1.0,
+              3.2
+            ],
+            "type": "segments"
+          },
+          "mod": {
+            "curves": [
+              "linear",
+              -5,
+              -5
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.2,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.4,
+              2.1
+            ],
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.1,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.08,
+              0.55
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "bell",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 6.125,
+                "minimum": 1.2249999999999999,
+                "target": "index"
+              }
+            ]
+          }
+        },
+        "operators": [
+          {
+            "detune_cents": -1,
+            "envelope": "mod",
+            "id": "op1",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.7,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2.756
+            }
+          },
+          {
+            "detune_cents": 0,
+            "envelope": "carrier",
+            "id": "op2",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 1,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 1.5,
+            "envelope": "mod",
+            "id": "op3",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.25,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 5.404
+            }
+          },
+          {
+            "detune_cents": -2,
+            "envelope": "carrier",
+            "id": "op4",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.38,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          },
+          {
+            "detune_cents": -0.7,
+            "envelope": "spark",
+            "id": "op5",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.12,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 8.21
+            }
+          },
+          {
+            "detune_cents": 2,
+            "envelope": "carrier",
+            "id": "op6",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.17,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 3
+            }
+          }
+        ],
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "index": {
+            "default": 3.5,
+            "max": 8,
+            "min": 0,
+            "unit": "radians"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "routing": {
+          "algorithm": "pairs",
+          "index_radians": "$param:index"
+        }
+      },
+      "declaration_id": "00435063e91471be06d087bf148a380dedf90c5b37d62788fd2e1386994256c7",
+      "family": "operator",
+      "id": "operator-bell",
+      "kind": "operators",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 10,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "fe1f14e77998addb1952fa2152a91e3778df8449",
+        "path": "examples/operator-palette-study/instruments/bell.toml",
+        "selector": "bell",
+        "sha256": "630b04fb7f9b46edcf694e0d98d513b449981a82cb95bcb8378ac1d427cfa034"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase2-v1/ACCEPTANCE.md",
+        "phase": 2,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "index": {
+          "default": 2.3,
+          "max": 8,
+          "min": 0,
+          "unit": "radians"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -5
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.045,
+              0.25,
+              0.5
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "carrier": {
+            "curves": [
+              "linear",
+              -3,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.85,
+              0
+            ],
+            "seconds": [
+              0.035,
+              0.2,
+              0.45
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "mod": {
+            "curves": [
+              "linear",
+              -2,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.52,
+              0
+            ],
+            "seconds": [
+              0.09,
+              0.35,
+              0.4
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.1,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.08,
+              0.55
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "reed",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 4.0249999999999995,
+                "minimum": 0.8049999999999999,
+                "target": "index"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 0.3,
+            "id": "breath",
+            "mode": "add",
+            "source": "breath",
+            "target": "index"
+          }
+        ],
+        "modulators": {
+          "breath": {
+            "delay_seconds": 0.15,
+            "fade_seconds": 0.6,
+            "rate_hz": 0.37,
+            "shape": "sine",
+            "time_origin": "note"
+          }
+        },
+        "operators": [
+          {
+            "detune_cents": -1,
+            "envelope": "mod",
+            "feedback_radians": 0.2,
+            "id": "op1",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.75,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 0,
+            "envelope": "carrier",
+            "id": "op2",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.8,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 1.5,
+            "envelope": "mod",
+            "id": "op3",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.38,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          },
+          {
+            "detune_cents": -2,
+            "envelope": "carrier",
+            "id": "op4",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.6,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": -0.7,
+            "envelope": "mod",
+            "id": "op5",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.22,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 3
+            }
+          },
+          {
+            "detune_cents": 2,
+            "envelope": "carrier",
+            "id": "op6",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.35,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          }
+        ],
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "index": {
+            "default": 2.3,
+            "max": 8,
+            "min": 0,
+            "unit": "radians"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "routing": {
+          "algorithm": "pairs",
+          "index_radians": "$param:index"
+        }
+      },
+      "declaration_id": "7eb96b4c0a431970447e9acd6253089d9f83f92e6225af2ed7d7b628e9f9292b",
+      "family": "operator",
+      "id": "operator-reed",
+      "kind": "operators",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 10,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "fe1f14e77998addb1952fa2152a91e3778df8449",
+        "path": "examples/operator-palette-study/instruments/reed.toml",
+        "selector": "reed",
+        "sha256": "a8e88672f033e77469cd0f049364f3415f74d71da3a012f21f274f962cc4dbe6"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase2-v1/ACCEPTANCE.md",
+        "phase": 2,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "index": {
+          "default": 1.5,
+          "max": 8,
+          "min": 0,
+          "unit": "radians"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -2,
+              -5
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.5,
+              0.6,
+              1.2
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "carrier": {
+            "curves": [
+              "linear",
+              -2,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.4,
+              0.7,
+              1.1
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "mod": {
+            "curves": [
+              "linear",
+              -1,
+              -3,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              0.4,
+              1,
+              0.25,
+              0
+            ],
+            "seconds": [
+              0.3,
+              0.8,
+              0.6,
+              1.0
+            ],
+            "sustain_node": 3,
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.1,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.08,
+              0.55
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "pad",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 2.625,
+                "minimum": 0.5249999999999999,
+                "target": "index"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 0.3,
+            "id": "breath",
+            "mode": "add",
+            "source": "breath",
+            "target": "index"
+          }
+        ],
+        "modulators": {
+          "breath": {
+            "delay_seconds": 0.15,
+            "fade_seconds": 0.6,
+            "rate_hz": 0.37,
+            "shape": "sine",
+            "time_origin": "note"
+          }
+        },
+        "operators": [
+          {
+            "detune_cents": -1,
+            "envelope": "mod",
+            "feedback_radians": 0.12,
+            "id": "op1",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.4,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 0,
+            "envelope": "carrier",
+            "id": "op2",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.8,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 1.5,
+            "envelope": "mod",
+            "id": "op3",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.28,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          },
+          {
+            "detune_cents": -2,
+            "envelope": "carrier",
+            "id": "op4",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.6,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": -0.7,
+            "envelope": "mod",
+            "id": "op5",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.18,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 3
+            }
+          },
+          {
+            "detune_cents": 2,
+            "envelope": "carrier",
+            "id": "op6",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.35,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          }
+        ],
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "index": {
+            "default": 1.5,
+            "max": 8,
+            "min": 0,
+            "unit": "radians"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "routing": {
+          "algorithm": "pairs",
+          "index_radians": "$param:index"
+        }
+      },
+      "declaration_id": "0ab5be23a2e48bd9e113f94c1a0e2c06ea2c0c2f374e122d9fcb393a9ee602a5",
+      "family": "operator",
+      "id": "operator-pad",
+      "kind": "operators",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 10,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "fe1f14e77998addb1952fa2152a91e3778df8449",
+        "path": "examples/operator-palette-study/instruments/pad.toml",
+        "selector": "pad",
+        "sha256": "62b4d148e0b87ae40a5efab4da0c1e51c088bd56adf9f505d51133a9a2183e56"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase2-v1/ACCEPTANCE.md",
+        "phase": 2,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {},
+      "declaration": {
+        "envelope": {
+          "attack": 0.0001,
+          "decay": 0.01,
+          "release": 0.8,
+          "sustain": 1,
+          "type": "adsr"
+        },
+        "excitation": {
+          "kind": "impulse",
+          "level": 0.4,
+          "touch_curve": 1.2
+        },
+        "id": "metal",
+        "quality": {
+          "oversample": 2
+        },
+        "resonator": {
+          "decay_scale": 1,
+          "gain": 0.5,
+          "kind": "modal",
+          "modes": [
+            {
+              "decay_seconds": 2.8,
+              "level": 0.5,
+              "ratio": 1
+            },
+            {
+              "decay_seconds": 1.4,
+              "level": 0.25,
+              "ratio": 2.756
+            },
+            {
+              "decay_seconds": 0.8,
+              "level": 0.15,
+              "ratio": 5.404
+            },
+            {
+              "decay_seconds": 0.4,
+              "level": 0.1,
+              "ratio": 8.933
+            }
+          ]
+        }
+      },
+      "declaration_id": "2396f7b22943636e00aad3860ae88b54cd187f54ef8a5b09406b7bd6208b69da",
+      "family": "resonant",
+      "id": "resonant-metal",
+      "kind": "modal",
+      "macro_names": [],
+      "minimum_source_version": 11,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "258a8f22d1f8a2024125de7454f5d10ba3a92737",
+        "path": "examples/resonant-palette-study/instruments/metal.toml",
+        "selector": "metal",
+        "sha256": "62017268ad5afdd1cedc37e783f797589b19269e8b911c83f884f3b3d527ba7f"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase3-v1/ACCEPTANCE.md",
+        "phase": 3,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {},
+      "declaration": {
+        "envelope": {
+          "attack": 0.0001,
+          "decay": 0.65
+        },
+        "excitation": {
+          "kind": "impulse",
+          "level": 0.7,
+          "touch_curve": 1.5
+        },
+        "id": "wood",
+        "quality": {
+          "oversample": 2
+        },
+        "resonator": {
+          "gain": 0.6,
+          "kind": "modal",
+          "modes": [
+            {
+              "decay_seconds": 0.28,
+              "level": 0.6,
+              "ratio": 1
+            },
+            {
+              "decay_seconds": 0.13,
+              "level": 0.25,
+              "ratio": 2.756
+            },
+            {
+              "decay_seconds": 0.08,
+              "level": 0.15,
+              "ratio": 5.404
+            }
+          ]
+        }
+      },
+      "declaration_id": "4d9f54974ee0e66ebf29c316c49223970902b5c6d170a81fce8a32652296aa7a",
+      "family": "resonant",
+      "id": "resonant-wood",
+      "kind": "modal",
+      "macro_names": [],
+      "minimum_source_version": 11,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "258a8f22d1f8a2024125de7454f5d10ba3a92737",
+        "path": "examples/resonant-palette-study/instruments/wood.toml",
+        "selector": "wood",
+        "sha256": "8d60f98aaaa9aa971de0e78ab74baa3fa91a1007abd5baa0a40688f0754fc9a7"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase3-v1/ACCEPTANCE.md",
+        "phase": 3,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "damping": {
+          "default": 0.35,
+          "max": 0.85,
+          "min": 0.05,
+          "unit": "dimensionless"
+        },
+        "ring": {
+          "default": 3,
+          "max": 6,
+          "min": 0.3,
+          "unit": "seconds"
+        },
+        "tone": {
+          "default": 8000,
+          "max": 15000,
+          "min": 500,
+          "unit": "hz"
+        },
+        "warmth": {
+          "default": 0.4,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "attack": 0.0001,
+          "decay": 0.01,
+          "release": 0.8,
+          "sustain": 1,
+          "type": "adsr"
+        },
+        "excitation": {
+          "cutoff_hz": "$param:tone",
+          "kind": "noise",
+          "level": 0.5,
+          "seconds": 0.04,
+          "touch_curve": 1.3
+        },
+        "id": "pluck",
+        "macros": {
+          "warmth": {
+            "routes": [
+              {
+                "maximum": 0.75,
+                "minimum": 0.1,
+                "target": "damping"
+              }
+            ]
+          }
+        },
+        "parameters": {
+          "damping": {
+            "default": 0.35,
+            "max": 0.85,
+            "min": 0.05,
+            "unit": "dimensionless"
+          },
+          "ring": {
+            "default": 3,
+            "max": 6,
+            "min": 0.3,
+            "unit": "seconds"
+          },
+          "tone": {
+            "default": 8000,
+            "max": 15000,
+            "min": 500,
+            "unit": "hz"
+          },
+          "warmth": {
+            "default": 0.4,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        },
+        "quality": {
+          "oversample": 2
+        },
+        "resonator": {
+          "damping": "$param:damping",
+          "decay_seconds": "$param:ring",
+          "gain": 0.6,
+          "kind": "pluck",
+          "tuning_ratio": 1
+        }
+      },
+      "declaration_id": "585350875c5fab914d0b3dd5bc05e23f99e29a5dc905e1a456074ed1bd8fbfb2",
+      "family": "resonant",
+      "id": "resonant-pluck",
+      "kind": "pluck",
+      "macro_names": [
+        "warmth"
+      ],
+      "minimum_source_version": 11,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "258a8f22d1f8a2024125de7454f5d10ba3a92737",
+        "path": "examples/resonant-palette-study/instruments/pluck.toml",
+        "selector": "pluck",
+        "sha256": "44f475d94a0c2238592b676c9eb1cbec9e99454d895bb7c61af675ee1c2b6fa4"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase3-v1/ACCEPTANCE.md",
+        "phase": 3,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "index": {
+          "default": 1.5,
+          "max": 8,
+          "min": 0,
+          "unit": "radians"
+        }
+      },
+      "declaration": {
+        "body_processors": [
+          {
+            "gain": 0.015,
+            "id": "wooden-halo",
+            "kind": "modal",
+            "modes": [
+              {
+                "decay_seconds": 0.6,
+                "level": 0.5,
+                "ratio": 1
+              },
+              {
+                "decay_seconds": 0.4,
+                "level": 0.3,
+                "ratio": 1.5
+              },
+              {
+                "decay_seconds": 0.3,
+                "level": 0.2,
+                "ratio": 0.5
+              }
+            ],
+            "wet": 0.15
+          }
+        ],
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -2,
+              -5
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.5,
+              0.6,
+              1.2
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "carrier": {
+            "curves": [
+              "linear",
+              -2,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.4,
+              0.7,
+              1.1
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "mod": {
+            "curves": [
+              "linear",
+              -1,
+              -3,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              0.4,
+              1,
+              0.25,
+              0
+            ],
+            "seconds": [
+              0.3,
+              0.8,
+              0.6,
+              1.0
+            ],
+            "sustain_node": 3,
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.1,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.08,
+              0.55
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "body-pad",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 2.625,
+                "minimum": 0.5249999999999999,
+                "target": "index"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 0.3,
+            "id": "breath",
+            "mode": "add",
+            "source": "breath",
+            "target": "index"
+          }
+        ],
+        "modulators": {
+          "breath": {
+            "delay_seconds": 0.15,
+            "fade_seconds": 0.6,
+            "rate_hz": 0.37,
+            "shape": "sine",
+            "time_origin": "note"
+          }
+        },
+        "operators": [
+          {
+            "detune_cents": -1,
+            "envelope": "mod",
+            "feedback_radians": 0.12,
+            "id": "op1",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.4,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 0,
+            "envelope": "carrier",
+            "id": "op2",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.8,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 1.5,
+            "envelope": "mod",
+            "id": "op3",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.28,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          },
+          {
+            "detune_cents": -2,
+            "envelope": "carrier",
+            "id": "op4",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.6,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": -0.7,
+            "envelope": "mod",
+            "id": "op5",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.18,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 3
+            }
+          },
+          {
+            "detune_cents": 2,
+            "envelope": "carrier",
+            "id": "op6",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.35,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          }
+        ],
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "index": {
+            "default": 1.5,
+            "max": 8,
+            "min": 0,
+            "unit": "radians"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "routing": {
+          "algorithm": "pairs",
+          "index_radians": "$param:index"
+        }
+      },
+      "declaration_id": "d7d81f2eba2acd8963270dd5a7a7a6c659593e6dc11167cc38dc4bae5ab05356",
+      "family": "resonant",
+      "id": "resonant-body-pad",
+      "kind": "operators",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 11,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "258a8f22d1f8a2024125de7454f5d10ba3a92737",
+        "path": "examples/resonant-palette-study/instruments/body-pad.toml",
+        "selector": "body-pad",
+        "sha256": "096a26b73694563dd67d3b34f82ea1e9bdf6b470ff0dbea95d6878287a3bad80"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase3-v1/ACCEPTANCE.md",
+        "phase": 3,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "color": {
+          "default": 0.1,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "cutoff": {
+          "default": 1200,
+          "max": 10000,
+          "min": 200,
+          "unit": "hz"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.75,
+              0
+            ],
+            "seconds": [
+              0.03,
+              0.3,
+              0.7
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "timbre": {
+            "curves": [
+              "linear",
+              -3,
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              0.25,
+              1,
+              0.3,
+              0
+            ],
+            "seconds": [
+              0.15,
+              0.8,
+              0.7,
+              0.6
+            ],
+            "sustain_node": 3,
+            "type": "segments"
+          }
+        },
+        "id": "morph",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 0.45,
+                "minimum": 0,
+                "target": "color"
+              },
+              {
+                "maximum": 4000,
+                "minimum": 900,
+                "target": "cutoff"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 0.5,
+            "id": "spectral-arc",
+            "mode": "add",
+            "source": "timbre",
+            "target": "color"
+          },
+          {
+            "amount": 1200,
+            "id": "touch-color",
+            "mode": "add",
+            "source": "touch",
+            "target": "cutoff"
+          },
+          {
+            "amount": 0.08,
+            "id": "delayed-vibrato",
+            "mode": "add",
+            "source": "vibrato",
+            "target": "$pitch_semitones"
+          }
+        ],
+        "modulators": {
+          "timbre": {
+            "envelope": "timbre",
+            "shape": "envelope",
+            "time_origin": "note"
+          },
+          "touch": {
+            "curve": 1.2,
+            "shape": "touch"
+          },
+          "vibrato": {
+            "delay_seconds": 0.45,
+            "fade_seconds": 0.6,
+            "rate_hz": 5.1,
+            "shape": "sine",
+            "time_origin": "note"
+          }
+        },
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "color": {
+            "default": 0.1,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "cutoff": {
+            "default": 1200,
+            "max": 10000,
+            "min": 200,
+            "unit": "hz"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "spectrum": {
+          "frames": [
+            "round",
+            "hollow",
+            "light"
+          ],
+          "gain": 0.75,
+          "kind": "wavetable",
+          "position": "$param:color"
+        },
+        "wave_processors": [
+          {
+            "frequency": "$param:cutoff",
+            "id": "breathing-filter",
+            "kind": "lowpass",
+            "rq": 0.65
+          }
+        ],
+        "wavetables": {
+          "hollow": {
+            "partials": [
+              {
+                "harmonic": 1,
+                "level": 0.6
+              },
+              {
+                "harmonic": 3,
+                "level": 0.23
+              },
+              {
+                "harmonic": 5,
+                "level": 0.12
+              },
+              {
+                "harmonic": 7,
+                "level": 0.05
+              }
+            ]
+          },
+          "light": {
+            "partials": [
+              {
+                "harmonic": 1,
+                "level": 0.46
+              },
+              {
+                "harmonic": 2,
+                "level": 0.2
+              },
+              {
+                "harmonic": 3,
+                "level": 0.13
+              },
+              {
+                "harmonic": 4,
+                "level": 0.09
+              },
+              {
+                "harmonic": 6,
+                "level": 0.07
+              },
+              {
+                "harmonic": 8,
+                "level": 0.05
+              }
+            ]
+          },
+          "round": {
+            "partials": [
+              {
+                "harmonic": 1,
+                "level": 0.85
+              },
+              {
+                "harmonic": 2,
+                "level": 0.15
+              }
+            ]
+          }
+        }
+      },
+      "declaration_id": "bb4e5b072e5fd03f3f593282e52d70b7865e0de305a336127309dfb414a8baee",
+      "family": "spectral",
+      "id": "spectral-morph",
+      "kind": "wavetable",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 12,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "c74c3eb3e8c67b821f550b260d007368ad8b8b9c",
+        "path": "examples/waveform-palette-study/instruments/morph.toml",
+        "selector": "morph",
+        "sha256": "088a94f001283981b17c37de4c99ca671dfcedfadba2dff28b27cac16dbcd46c"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase4-v1/ACCEPTANCE.md",
+        "phase": 4,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "bite": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "cutoff": {
+          "default": 450,
+          "max": 10000,
+          "min": 80,
+          "unit": "hz"
+        },
+        "drive": {
+          "default": 1.5,
+          "max": 6,
+          "min": 0.25,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.55,
+              0
+            ],
+            "seconds": [
+              0.004,
+              0.18,
+              0.22
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "transient": {
+            "curves": [
+              "linear",
+              -3
+            ],
+            "gate": "one_shot",
+            "levels": [
+              1,
+              0.25,
+              0
+            ],
+            "seconds": [
+              0.04,
+              0.65
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "fold-bass",
+        "macros": {
+          "bite": {
+            "routes": [
+              {
+                "maximum": 2.6,
+                "minimum": 0.8,
+                "target": "drive"
+              },
+              {
+                "maximum": 1000,
+                "minimum": 250,
+                "target": "cutoff"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 3500,
+            "id": "attack-opening",
+            "mode": "add",
+            "source": "transient",
+            "target": "cutoff"
+          },
+          {
+            "amount": 1,
+            "id": "touch-fold",
+            "mode": "add",
+            "source": "touch",
+            "target": "drive"
+          }
+        ],
+        "modulators": {
+          "touch": {
+            "curve": 1.4,
+            "shape": "touch"
+          },
+          "transient": {
+            "envelope": "transient",
+            "shape": "envelope",
+            "time_origin": "note"
+          }
+        },
+        "parameters": {
+          "bite": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "cutoff": {
+            "default": 450,
+            "max": 10000,
+            "min": 80,
+            "unit": "hz"
+          },
+          "drive": {
+            "default": 1.5,
+            "max": 6,
+            "min": 0.25,
+            "unit": "dimensionless"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "spectrum": {
+          "kind": "additive",
+          "partials": [
+            {
+              "level": 0.6,
+              "ratio": 1
+            },
+            {
+              "level": 0.22,
+              "ratio": 2
+            },
+            {
+              "level": 0.12,
+              "ratio": 3
+            },
+            {
+              "level": 0.06,
+              "ratio": 4
+            }
+          ]
+        },
+        "wave_processors": [
+          {
+            "drive": "$param:drive",
+            "gain": 0.5,
+            "id": "fold",
+            "kind": "fold"
+          },
+          {
+            "frequency": "$param:cutoff",
+            "id": "resonance",
+            "kind": "lowpass",
+            "rq": 0.55
+          }
+        ]
+      },
+      "declaration_id": "bfbbd6dc516988fd6547cea82a636959f1607459aad97b84fd55dbe0c65b4eb4",
+      "family": "spectral",
+      "id": "spectral-fold-bass",
+      "kind": "additive",
+      "macro_names": [
+        "bite"
+      ],
+      "minimum_source_version": 12,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "c74c3eb3e8c67b821f550b260d007368ad8b8b9c",
+        "path": "examples/waveform-palette-study/instruments/fold-bass.toml",
+        "selector": "fold-bass",
+        "sha256": "dbb654471cf0b636af7a8aff981eeb09833e75465d54f419ece064fa60f00ebb"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase4-v1/ACCEPTANCE.md",
+        "phase": 4,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "spark": {
+          "default": 0.05,
+          "max": 0.15,
+          "min": 0,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.45,
+              0
+            ],
+            "seconds": [
+              0.003,
+              0.35,
+              1.6
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -3
+            ],
+            "gate": "one_shot",
+            "levels": [
+              1,
+              0.2,
+              0
+            ],
+            "seconds": [
+              0.08,
+              1.1
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "glass",
+        "modulation_routes": [
+          {
+            "amount": 0.1,
+            "id": "partial-attack",
+            "mode": "add",
+            "source": "spark",
+            "target": "spark"
+          }
+        ],
+        "modulators": {
+          "spark": {
+            "envelope": "spark",
+            "shape": "envelope",
+            "time_origin": "note"
+          }
+        },
+        "parameters": {
+          "spark": {
+            "default": 0.05,
+            "max": 0.15,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "spectrum": {
+          "kind": "additive",
+          "partials": [
+            {
+              "level": 0.52,
+              "ratio": 1
+            },
+            {
+              "level": 0.17,
+              "ratio": 2
+            },
+            {
+              "level": 0.1,
+              "ratio": 3
+            },
+            {
+              "level": "$param:spark",
+              "phase_cycles": 0.12,
+              "ratio": 4.01
+            },
+            {
+              "level": 0.06,
+              "ratio": 6.02
+            }
+          ]
+        }
+      },
+      "declaration_id": "a4c4329394348272547654f0591c775e303c6eaaf8b715aa228400be91a565c0",
+      "family": "spectral",
+      "id": "spectral-glass",
+      "kind": "additive",
+      "macro_names": [],
+      "minimum_source_version": 12,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "c74c3eb3e8c67b821f550b260d007368ad8b8b9c",
+        "path": "examples/waveform-palette-study/instruments/glass.toml",
+        "selector": "glass",
+        "sha256": "9bd75def3a06e2756400161ae0acc35ceb2c991e80cf26f297dce3b739f93fab"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase4-v1/ACCEPTANCE.md",
+        "phase": 4,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "brightness": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "cutoff": {
+          "default": 2600,
+          "max": 12000,
+          "min": 150,
+          "unit": "hz"
+        },
+        "edge": {
+          "default": 1.2,
+          "max": 4,
+          "min": 0.25,
+          "unit": "dimensionless"
+        },
+        "index": {
+          "default": 2.3,
+          "max": 8,
+          "min": 0,
+          "unit": "radians"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -5
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.045,
+              0.25,
+              0.5
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "carrier": {
+            "curves": [
+              "linear",
+              -3,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.85,
+              0
+            ],
+            "seconds": [
+              0.035,
+              0.2,
+              0.45
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "mod": {
+            "curves": [
+              "linear",
+              -2,
+              -4
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.52,
+              0
+            ],
+            "seconds": [
+              0.09,
+              0.35,
+              0.4
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          },
+          "spark": {
+            "curves": [
+              "linear",
+              -4,
+              -6
+            ],
+            "gate": "one_shot",
+            "levels": [
+              0,
+              1,
+              0.1,
+              0
+            ],
+            "seconds": [
+              0.001,
+              0.08,
+              0.55
+            ],
+            "type": "segments"
+          }
+        },
+        "id": "shaped-reed",
+        "macros": {
+          "brightness": {
+            "routes": [
+              {
+                "maximum": 4.0249999999999995,
+                "minimum": 0.8049999999999999,
+                "target": "index"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 0.3,
+            "id": "breath",
+            "mode": "add",
+            "source": "breath",
+            "target": "index"
+          },
+          {
+            "amount": 1700,
+            "id": "breath-filter",
+            "mode": "add",
+            "source": "touch-shaper",
+            "target": "cutoff"
+          }
+        ],
+        "modulators": {
+          "breath": {
+            "delay_seconds": 0.15,
+            "fade_seconds": 0.6,
+            "rate_hz": 0.37,
+            "shape": "sine",
+            "time_origin": "note"
+          },
+          "touch-shaper": {
+            "curve": 1.3,
+            "shape": "touch"
+          }
+        },
+        "operators": [
+          {
+            "detune_cents": -1,
+            "envelope": "mod",
+            "feedback_radians": 0.2,
+            "id": "op1",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.75,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 0,
+            "envelope": "carrier",
+            "id": "op2",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.8,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": 1.5,
+            "envelope": "mod",
+            "id": "op3",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.38,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 2
+            }
+          },
+          {
+            "detune_cents": -2,
+            "envelope": "carrier",
+            "id": "op4",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.6,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          },
+          {
+            "detune_cents": -0.7,
+            "envelope": "mod",
+            "id": "op5",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -4
+            },
+            "level": 0.22,
+            "touch": {
+              "curve": 1.3,
+              "floor": 0.15
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 3
+            }
+          },
+          {
+            "detune_cents": 2,
+            "envelope": "carrier",
+            "id": "op6",
+            "key_scale": {
+              "breakpoint_midi": 60,
+              "high_db_per_octave": -1.5
+            },
+            "level": 0.35,
+            "touch": {
+              "curve": 1,
+              "floor": 0.7
+            },
+            "tuning": {
+              "mode": "ratio",
+              "value": 1
+            }
+          }
+        ],
+        "parameters": {
+          "brightness": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "cutoff": {
+            "default": 2600,
+            "max": 12000,
+            "min": 150,
+            "unit": "hz"
+          },
+          "edge": {
+            "default": 1.2,
+            "max": 4,
+            "min": 0.25,
+            "unit": "dimensionless"
+          },
+          "index": {
+            "default": 2.3,
+            "max": 8,
+            "min": 0,
+            "unit": "radians"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "routing": {
+          "algorithm": "pairs",
+          "index_radians": "$param:index"
+        },
+        "wave_processors": [
+          {
+            "drive": "$param:edge",
+            "gain": 0.65,
+            "id": "soft-drive",
+            "kind": "tanh"
+          },
+          {
+            "frequency": "$param:cutoff",
+            "id": "throat",
+            "kind": "lowpass",
+            "rq": 0.7
+          }
+        ]
+      },
+      "declaration_id": "daad830e47a155ea33043ff8f0022fd0993feb580c580019debf6c0c43ec9752",
+      "family": "spectral",
+      "id": "spectral-shaped-reed",
+      "kind": "operators",
+      "macro_names": [
+        "brightness"
+      ],
+      "minimum_source_version": 12,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "c74c3eb3e8c67b821f550b260d007368ad8b8b9c",
+        "path": "examples/waveform-palette-study/instruments/shaped-reed.toml",
+        "selector": "shaped-reed",
+        "sha256": "48d6eb8c959405afea9919a164745ea482595c30ac13772648fcde0c47d7af51"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase4-v1/ACCEPTANCE.md",
+        "phase": 4,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "bloom": {
+          "default": 0.5,
+          "max": 1,
+          "min": 0,
+          "unit": "dimensionless"
+        },
+        "density": {
+          "default": 28,
+          "max": 40,
+          "min": 8,
+          "unit": "hz"
+        },
+        "position": {
+          "default": 0.045,
+          "max": 0.18,
+          "min": 0,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.08,
+              0.4,
+              1.5
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          }
+        },
+        "granular": {
+          "density_hz": "$param:density",
+          "duration_seconds": 0.24,
+          "envelope": "hann",
+          "gain": 0.5,
+          "max_grains": 64,
+          "output_channels": 2,
+          "pan_spread": 0.7,
+          "pitch_ratio": 1,
+          "pitch_spread_semitones": 0.25,
+          "position": "$param:position",
+          "position_spread": 0.03,
+          "root_frequency_hz": 440,
+          "sample": "own-piano-material",
+          "scan_cycles_per_second": 0.008,
+          "seed": 89
+        },
+        "id": "halo",
+        "macros": {
+          "bloom": {
+            "routes": [
+              {
+                "maximum": 36,
+                "minimum": 12,
+                "target": "density"
+              },
+              {
+                "maximum": 0.12,
+                "minimum": 0.02,
+                "target": "position"
+              }
+            ]
+          }
+        },
+        "modulation_routes": [
+          {
+            "amount": 0.7,
+            "id": "touch-amplitude",
+            "mode": "multiply",
+            "offset": 0.3,
+            "source": "touch",
+            "target": "$amplitude"
+          }
+        ],
+        "modulators": {
+          "touch": {
+            "curve": 1.2,
+            "shape": "touch"
+          }
+        },
+        "parameters": {
+          "bloom": {
+            "default": 0.5,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "density": {
+            "default": 28,
+            "max": 40,
+            "min": 8,
+            "unit": "hz"
+          },
+          "position": {
+            "default": 0.045,
+            "max": 0.18,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        }
+      },
+      "declaration_id": "4869777e78b10443a2c4acb035f1845ae5c5845065a81c80cbe755bd2cf1848a",
+      "family": "granular",
+      "id": "grains-halo",
+      "kind": "granular",
+      "macro_names": [
+        "bloom"
+      ],
+      "minimum_source_version": 13,
+      "requires_binding": [
+        {
+          "field": "granular.sample",
+          "how": "Bind owned sample via sample resample or a verified Phase5job source/cache; placeholder is not playable",
+          "kind": "immutable_promoted_mono_sample",
+          "verified_own_material_sha256": "17d1fdedb4cdf09d21c161d2e75a188faf6d669b6d59a662258b5a7c0f3593d3"
+        }
+      ],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "4a1528f3e166e74fc33b12d7edbeffcc892c5463",
+        "path": "examples/granular-palette-study/instruments/halo.toml",
+        "selector": "halo",
+        "sha256": "9dc3afd4e216f4f59ae456a7a2b6567ed937ff5d952f106c2bc977335e3f09b2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase5-v1/ACCEPTANCE.md",
+        "phase": 5,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {
+        "position": {
+          "default": 0.012,
+          "max": 0.07,
+          "min": 0,
+          "unit": "dimensionless"
+        }
+      },
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.65,
+              0
+            ],
+            "seconds": [
+              0.003,
+              0.04,
+              0.08
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          }
+        },
+        "granular": {
+          "density_hz": 55,
+          "duration_seconds": 0.025,
+          "envelope": "hann",
+          "gain": 0.8,
+          "max_grains": 64,
+          "output_channels": 2,
+          "pan_spread": 0.3,
+          "pitch_ratio": 1,
+          "position": "$param:position",
+          "position_spread": 0.008,
+          "root_frequency_hz": 440,
+          "sample": "own-piano-material",
+          "seed": 89
+        },
+        "id": "fragments",
+        "modulation_routes": [
+          {
+            "amount": 0.7,
+            "id": "touch-amplitude",
+            "mode": "multiply",
+            "offset": 0.3,
+            "source": "touch",
+            "target": "$amplitude"
+          },
+          {
+            "amount": 0.015,
+            "id": "cut-position",
+            "mode": "add",
+            "source": "step",
+            "target": "position"
+          }
+        ],
+        "modulators": {
+          "step": {
+            "rate_hz": 5,
+            "seed": 97,
+            "shape": "sample_hold",
+            "time_origin": "note"
+          },
+          "touch": {
+            "curve": 1.2,
+            "shape": "touch"
+          }
+        },
+        "parameters": {
+          "position": {
+            "default": 0.012,
+            "max": 0.07,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        }
+      },
+      "declaration_id": "03e975cd97dbe52be0165bdbb3bf59b2f573a0362a123869f26b6a0ca2f8caec",
+      "family": "granular",
+      "id": "grains-fragments",
+      "kind": "granular",
+      "macro_names": [],
+      "minimum_source_version": 13,
+      "requires_binding": [
+        {
+          "field": "granular.sample",
+          "how": "Bind owned sample via sample resample or a verified Phase5job source/cache; placeholder is not playable",
+          "kind": "immutable_promoted_mono_sample",
+          "verified_own_material_sha256": "17d1fdedb4cdf09d21c161d2e75a188faf6d669b6d59a662258b5a7c0f3593d3"
+        }
+      ],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "4a1528f3e166e74fc33b12d7edbeffcc892c5463",
+        "path": "examples/granular-palette-study/instruments/fragments.toml",
+        "selector": "fragments",
+        "sha256": "e33a1126ce6126daa455ff0cc8336521dcc27099c6fc60949dfbc81da11a8531"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase5-v1/ACCEPTANCE.md",
+        "phase": 5,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "instrument",
+      "controls": {},
+      "declaration": {
+        "envelope": {
+          "name": "amp",
+          "type": "reference"
+        },
+        "envelopes": {
+          "amp": {
+            "curves": [
+              "linear",
+              -3,
+              -3
+            ],
+            "gate": "note",
+            "levels": [
+              0,
+              1,
+              0.8,
+              0
+            ],
+            "seconds": [
+              0.45,
+              0.7,
+              1.8
+            ],
+            "sustain_node": 2,
+            "type": "segments"
+          }
+        },
+        "granular": {
+          "density_hz": 30,
+          "duration_seconds": 0.4,
+          "envelope": "hann",
+          "gain": 0.35,
+          "max_grains": 64,
+          "output_channels": 2,
+          "pan_spread": 0.95,
+          "pitch_ratio": 1,
+          "pitch_spread_semitones": 1.5,
+          "position": 0.08,
+          "position_spread": 0.07,
+          "root_frequency_hz": 440,
+          "sample": "own-piano-material",
+          "scan_cycles_per_second": 0.012,
+          "seed": 89
+        },
+        "id": "cloud",
+        "modulation_routes": [
+          {
+            "amount": 0.7,
+            "id": "touch-amplitude",
+            "mode": "multiply",
+            "offset": 0.3,
+            "source": "touch",
+            "target": "$amplitude"
+          }
+        ],
+        "modulators": {
+          "touch": {
+            "curve": 1.2,
+            "shape": "touch"
+          }
+        },
+        "quality": {
+          "oversample": 4
+        },
+        "wave_processors": [
+          {
+            "frequency": 120,
+            "id": "cloud-highpass",
+            "kind": "highpass",
+            "rq": 0.8
+          },
+          {
+            "frequency": 6500,
+            "id": "cloud-lowpass",
+            "kind": "lowpass",
+            "rq": 0.8
+          }
+        ]
+      },
+      "declaration_id": "43d4e451c1e5b1ac863f521fe38f23feadfb79d1ec438c753364bf89eb00168d",
+      "family": "granular",
+      "id": "grains-cloud",
+      "kind": "granular",
+      "macro_names": [],
+      "minimum_source_version": 13,
+      "requires_binding": [
+        {
+          "field": "granular.sample",
+          "how": "Bind owned sample via sample resample or a verified Phase5job source/cache; placeholder is not playable",
+          "kind": "immutable_promoted_mono_sample",
+          "verified_own_material_sha256": "17d1fdedb4cdf09d21c161d2e75a188faf6d669b6d59a662258b5a7c0f3593d3"
+        }
+      ],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "4a1528f3e166e74fc33b12d7edbeffcc892c5463",
+        "path": "examples/granular-palette-study/instruments/cloud.toml",
+        "selector": "cloud",
+        "sha256": "eca68b66aa10aed93ea9bf3be0114a156b0c886e2cdb6cc1b7d3f2e088922120"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase5-v1/ACCEPTANCE.md",
+        "phase": 5,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "effects",
+      "controls": {
+        "ensemble": {
+          "delay_seconds": {
+            "default": 0.012,
+            "max": 0.1,
+            "min": 0.001,
+            "unit": "seconds"
+          },
+          "depth_seconds": {
+            "default": 0.004,
+            "max": 0.03,
+            "min": 0,
+            "unit": "seconds"
+          },
+          "output_gain_db": {
+            "default": 0,
+            "max": 12,
+            "min": -24,
+            "unit": "db"
+          },
+          "rate_hz": {
+            "default": 0.3,
+            "max": 8,
+            "min": 0.01,
+            "unit": "hz"
+          },
+          "stereo_phase_cycles": {
+            "default": 0.25,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "wet": {
+            "default": 0.4,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration": [
+        {
+          "id": "ensemble",
+          "op": "chorus",
+          "voices": 3,
+          "wet": 0.4
+        }
+      ],
+      "declaration_id": "38316440098ce999bbf763241308ddbc9567288f2ffebefa4758efe269e3d970",
+      "family": "effects",
+      "id": "fx-ensemble",
+      "kind": "processing-chain",
+      "macro_names": [],
+      "minimum_source_version": 14,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/depth-palette-study/arrangement.toml",
+        "selector": "ensemble",
+        "sha256": "f4f40788a32e2d7f4c4c50a616a84fffd08cb94950cd4f2a059489042be85df2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/ACCEPTANCE.md",
+        "phase": 6,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "effects",
+      "controls": {
+        "diffusion": {
+          "coefficient": {
+            "default": 0.62,
+            "max": 0.8,
+            "min": -0.8,
+            "unit": "dimensionless"
+          },
+          "output_gain_db": {
+            "default": 0,
+            "max": 12,
+            "min": -24,
+            "unit": "db"
+          },
+          "stereo_offset_seconds": {
+            "default": 0.0004,
+            "max": 0.01,
+            "min": 0,
+            "unit": "seconds"
+          },
+          "wet": {
+            "default": 0.55,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration": [
+        {
+          "coefficient": 0.62,
+          "id": "diffusion",
+          "op": "diffuser",
+          "wet": 0.55
+        }
+      ],
+      "declaration_id": "4047e50f6e1c1cec33aaab0e6a7dc9348d38c6be134ee2f9f443d034538b0d3b",
+      "family": "effects",
+      "id": "fx-diffusion",
+      "kind": "processing-chain",
+      "macro_names": [],
+      "minimum_source_version": 14,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/depth-palette-study/arrangement.toml",
+        "selector": "diffusion",
+        "sha256": "f4f40788a32e2d7f4c4c50a616a84fffd08cb94950cd4f2a059489042be85df2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/ACCEPTANCE.md",
+        "phase": 6,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "effects",
+      "controls": {
+        "room": {
+          "damping_hz": {
+            "default": 2000,
+            "max": 20000,
+            "min": 100,
+            "unit": "hz"
+          },
+          "decay_seconds": {
+            "default": 1.4,
+            "max": 12,
+            "min": 0.1,
+            "unit": "seconds"
+          },
+          "output_gain_db": {
+            "default": 0,
+            "max": 12,
+            "min": -24,
+            "unit": "db"
+          },
+          "predelay_seconds": {
+            "default": 0.015,
+            "max": 0.1,
+            "min": 0,
+            "unit": "seconds"
+          },
+          "room_size": {
+            "default": 1,
+            "max": 2,
+            "min": 0.5,
+            "unit": "dimensionless"
+          },
+          "wet": {
+            "default": 0.32,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration": [
+        {
+          "decay_seconds": 1.4,
+          "id": "room",
+          "op": "reverb",
+          "wet": 0.32
+        }
+      ],
+      "declaration_id": "ce140dea3076e68628d4ed9b3a2a97f085af6c11960f7f9bc293ed6f769c1b29",
+      "family": "effects",
+      "id": "fx-room",
+      "kind": "processing-chain",
+      "macro_names": [],
+      "minimum_source_version": 14,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/depth-palette-study/arrangement.toml",
+        "selector": "room",
+        "sha256": "f4f40788a32e2d7f4c4c50a616a84fffd08cb94950cd4f2a059489042be85df2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/ACCEPTANCE.md",
+        "phase": 6,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "effects",
+      "controls": {
+        "motion": {
+          "depth": {
+            "default": 0.8,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "phase_cycles": {
+            "default": 0,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          },
+          "position": {
+            "default": 0,
+            "max": 1,
+            "min": -1,
+            "unit": "dimensionless"
+          },
+          "rate_hz": {
+            "default": 0.35,
+            "max": 8,
+            "min": 0.01,
+            "unit": "hz"
+          },
+          "wet": {
+            "default": 1,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration": [
+        {
+          "depth": 0.8,
+          "id": "motion",
+          "op": "stereo_motion",
+          "rate_hz": 0.35
+        }
+      ],
+      "declaration_id": "3aee69edfadda7897d0862b01984ce894ff1ad9a46adeb066461539d5f5b1e6c",
+      "family": "effects",
+      "id": "fx-motion",
+      "kind": "processing-chain",
+      "macro_names": [],
+      "minimum_source_version": 14,
+      "requires_binding": [],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/depth-palette-study/arrangement.toml",
+        "selector": "motion",
+        "sha256": "f4f40788a32e2d7f4c4c50a616a84fffd08cb94950cd4f2a059489042be85df2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/ACCEPTANCE.md",
+        "phase": 6,
+        "state": "accepted"
+      }
+    },
+    {
+      "category": "effects",
+      "controls": {
+        "breathing": {
+          "attack_seconds": {
+            "default": 0.003,
+            "max": 1,
+            "min": 0.0001,
+            "unit": "seconds"
+          },
+          "knee_db": {
+            "default": 4,
+            "max": 24,
+            "min": 0,
+            "unit": "db"
+          },
+          "makeup_gain_db": {
+            "default": 0,
+            "max": 24,
+            "min": -24,
+            "unit": "db"
+          },
+          "ratio": {
+            "default": 4,
+            "max": 20,
+            "min": 1,
+            "unit": "dimensionless"
+          },
+          "release_seconds": {
+            "default": 0.18,
+            "max": 5,
+            "min": 0.001,
+            "unit": "seconds"
+          },
+          "threshold_dbfs": {
+            "default": -30,
+            "max": 0,
+            "min": -60,
+            "unit": "dbfs"
+          },
+          "wet": {
+            "default": 1,
+            "max": 1,
+            "min": 0,
+            "unit": "dimensionless"
+          }
+        }
+      },
+      "declaration": [
+        {
+          "attack_seconds": 0.003,
+          "id": "breathing",
+          "knee_db": 4,
+          "op": "compressor",
+          "ratio": 4,
+          "release_seconds": 0.18,
+          "sidechain_track": "kick",
+          "threshold_dbfs": -30
+        }
+      ],
+      "declaration_id": "a781b6f3081ac039b207ad41e0b12619b8b8a0d0840054abb83113b89af33519",
+      "family": "effects",
+      "id": "fx-duck",
+      "kind": "processing-chain",
+      "macro_names": [],
+      "minimum_source_version": 14,
+      "requires_binding": [
+        {
+          "field": "sidechain_track",
+          "how": "Bind the desired detector track; preserve an acyclic post-insert dependency graph",
+          "kind": "existing_track_id"
+        }
+      ],
+      "scope": "Engineering/source/actual audition evidence; no hearing, acoustic realism or preference qualification",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/ducking-harmony-study/arrangement.toml",
+        "selector": "root",
+        "sha256": "a174e3fc89f7452b8257f46a833a78fc4d6dbd7f3c9080057dd0a26401e1040e"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/ACCEPTANCE.md",
+        "phase": 6,
+        "state": "accepted"
+      }
+    }
+  ],
+  "scope": "Bundled backend-neutral source declarations; no execution, network or implicit sample import"
+}

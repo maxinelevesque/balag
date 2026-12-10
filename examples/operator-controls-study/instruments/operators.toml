@@ -1,0 +1,48 @@
+id = "operators"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -4, -4]
+gate = "note"
+levels = [0, 1, 0.8, 0]
+seconds = [0.01, 0.1, 0.4]
+sustain_node = 2
+type = "segments"
+
+[[operators]]
+id = "op1"
+envelope = "amp"
+level = 1
+
+[operators.tuning]
+mode = "ratio"
+value = 2
+
+[[operators]]
+id = "op2"
+envelope = "amp"
+level = 1
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[parameters]
+
+[parameters.index]
+default = 2
+max = 8
+min = 0
+unit = "radians"
+
+[quality]
+oversample = 1
+
+[routing]
+algorithm = "chain"
+index_radians = "$param:index"

@@ -1,0 +1,18 @@
+id = "kick"
+output = "body"
+
+[envelope]
+attack = 0.001
+decay = 0.32
+
+[[nodes]]
+id = "pitch"
+end = 47
+op = "pitch_envelope"
+seconds = 0.045
+start = 155
+
+[[nodes]]
+id = "body"
+frequency = "pitch"
+op = "sine"

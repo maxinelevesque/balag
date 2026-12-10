@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "balag",
+  "version": "1.0.0-beta.1",
+  "description": "Inspect, revise, render, and review declarative music projects with the balag CLI.",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "balag",
+        "shortDescription": "Work on music projects with the local balag CLI.",
+        "logo": "./assets/icon.png"
+      }
+    }
+  },
+  "author": {
+    "name": "balag maintainers"
+  }
+}

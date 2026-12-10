@@ -1,0 +1,32 @@
+id = "wood"
+
+[envelope]
+attack = 0.0001
+decay = 0.65
+
+[excitation]
+kind = "impulse"
+level = 0.7
+touch_curve = 1.5
+
+[quality]
+oversample = 2
+
+[resonator]
+gain = 0.6
+kind = "modal"
+
+[[resonator.modes]]
+decay_seconds = 0.28
+level = 0.6
+ratio = 1
+
+[[resonator.modes]]
+decay_seconds = 0.13
+level = 0.25
+ratio = 2.756
+
+[[resonator.modes]]
+decay_seconds = 0.08
+level = 0.15
+ratio = 5.404

@@ -1,0 +1,60 @@
+id = "pluck"
+
+[envelope]
+attack = 0.0001
+decay = 0.01
+release = 0.8
+sustain = 1
+type = "adsr"
+
+[excitation]
+cutoff_hz = "$param:tone"
+kind = "noise"
+level = 0.5
+seconds = 0.04
+touch_curve = 1.3
+
+[macros]
+
+[macros.warmth]
+
+[[macros.warmth.routes]]
+maximum = 0.75
+minimum = 0.1
+target = "damping"
+
+[parameters]
+
+[parameters.damping]
+default = 0.35
+max = 0.85
+min = 0.05
+unit = "dimensionless"
+
+[parameters.ring]
+default = 3
+max = 6
+min = 0.3
+unit = "seconds"
+
+[parameters.tone]
+default = 8000
+max = 15000
+min = 500
+unit = "hz"
+
+[parameters.warmth]
+default = 0.4
+max = 1
+min = 0
+unit = "dimensionless"
+
+[quality]
+oversample = 2
+
+[resonator]
+damping = "$param:damping"
+decay_seconds = "$param:ring"
+gain = 0.6
+kind = "pluck"
+tuning_ratio = 1

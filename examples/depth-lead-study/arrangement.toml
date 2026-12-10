@@ -1,0 +1,32 @@
+[[tracks]]
+id = "gold-thread"
+instrument = "held"
+gain_db = -16
+regions = [
+  { bars = [1, 1], pattern = "phrase-1" },
+  { bars = [2, 2], pattern = "phrase-2" },
+  { bars = [3, 3], pattern = "phrase-3" },
+  { bars = [4, 4], pattern = "phrase-4" },
+]
+
+[[tracks.effects]]
+id = "ensemble"
+op = "chorus"
+wet = 0.25
+
+[[tracks.effects]]
+id = "diffusion"
+op = "diffuser"
+wet = 0.25
+
+[[tracks.effects]]
+id = "room"
+decay_seconds = 1.2
+op = "reverb"
+wet = 0.2
+
+[[tracks.effects]]
+id = "motion"
+depth = 0.25
+op = "stereo_motion"
+rate_hz = 0.17

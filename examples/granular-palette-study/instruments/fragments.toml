@@ -1,0 +1,68 @@
+id = "fragments"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -3]
+gate = "note"
+levels = [0, 1, 0.65, 0]
+seconds = [0.003, 0.04, 0.08]
+sustain_node = 2
+type = "segments"
+
+[granular]
+seed = 89
+density_hz = 55
+duration_seconds = 0.025
+envelope = "hann"
+gain = 0.8
+max_grains = 64
+output_channels = 2
+pan_spread = 0.3
+pitch_ratio = 1
+position = "$param:position"
+position_spread = 0.008
+root_frequency_hz = 440
+sample = "own-piano-material"
+
+[[modulation_routes]]
+id = "touch-amplitude"
+amount = 0.7
+mode = "multiply"
+offset = 0.3
+source = "touch"
+target = "$amplitude"
+
+[[modulation_routes]]
+id = "cut-position"
+amount = 0.015
+mode = "add"
+source = "step"
+target = "position"
+
+[modulators]
+
+[modulators.step]
+seed = 97
+rate_hz = 5
+shape = "sample_hold"
+time_origin = "note"
+
+[modulators.touch]
+curve = 1.2
+shape = "touch"
+
+[parameters]
+
+[parameters.position]
+default = 0.012
+max = 0.07
+min = 0
+unit = "dimensionless"
+
+[quality]
+oversample = 4

@@ -1,0 +1,48 @@
+id = "grain"
+output = "tremolo"
+
+[parameters.cutoff]
+default = 2400
+min = 200
+max = 8000
+unit = "hz"
+
+[parameters.level]
+default = 0.55
+min = 0.05
+max = 1
+unit = "dimensionless"
+
+[envelope]
+attack = 0.01
+decay = 1.8
+
+[[modulations]]
+id = "brightness"
+target = "cutoff"
+shape = "sine"
+period_beats = 1
+depth = 1600
+phase_cycles = 0.25
+reset = "note"
+
+[[modulations]]
+id = "pulse"
+target = "level"
+period_beats = 0.5
+depth = 0.4
+
+[[nodes]]
+id = "osc"
+op = "saw"
+frequency = "$frequency"
+[[nodes]]
+id = "filter"
+op = "lowpass"
+input = "osc"
+frequency = "$param:cutoff"
+[[nodes]]
+id = "tremolo"
+op = "multiply"
+a = "filter"
+b = "$param:level"

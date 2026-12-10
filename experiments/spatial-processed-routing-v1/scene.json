@@ -1,0 +1,148 @@
+{
+  "schema_version": 7,
+  "id": "passing-current-static-study",
+  "coordinate_convention": "right-handed-x-forward-y-left-z-up-yaw-left-pitch-up-roll-right-ear-down-v1",
+  "sample_rate": 48000,
+  "duration_seconds": 8,
+  "room": {
+    "kind": "free_field"
+  },
+  "receiver": {
+    "kind": "sofa_hrtf_v1",
+    "dataset_sha256": "2768ac841213a7ae11d1ea7fd0f25a69b39216102dc5dd913ea6ba0f0dc57e28",
+    "timing_policy": "preserve-measurement-window-no-added-flight-time-v1",
+    "distance_policy": "one-metre-inverse-distance-gain-far-field-filter-v1"
+  },
+  "sources": [
+    {
+      "id": "harmony",
+      "position_m": [
+        3,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "projection": {
+        "kind": "stereo_pair_half_gain_v1",
+        "width_m": 1
+      },
+      "signal": {
+        "kind": "processed_outputs",
+        "source_id": "3c8c368bb1c0409738055653cc7f2148473690980c8ebd9f4bb030861df520fd",
+        "members": [
+          "track:harmony"
+        ]
+      },
+      "trajectory": [
+        {
+          "frame": 0,
+          "position_m": [
+            3,
+            0,
+            0
+          ],
+          "orientation_degrees": {
+            "yaw": 0,
+            "pitch": 0,
+            "roll": 0
+          }
+        },
+        {
+          "frame": 192000,
+          "position_m": [
+            3,
+            1,
+            0
+          ],
+          "orientation_degrees": {
+            "yaw": 20,
+            "pitch": 0,
+            "roll": 0
+          }
+        },
+        {
+          "frame": 383999,
+          "position_m": [
+            3,
+            -1,
+            0
+          ],
+          "orientation_degrees": {
+            "yaw": -20,
+            "pitch": 0,
+            "roll": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "kick",
+      "position_m": [
+        3,
+        -1,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "projection": {
+        "kind": "stereo_pair_half_gain_v1",
+        "width_m": 0
+      },
+      "signal": {
+        "kind": "processed_outputs",
+        "source_id": "3c8c368bb1c0409738055653cc7f2148473690980c8ebd9f4bb030861df520fd",
+        "members": [
+          "track:kick"
+        ]
+      }
+    },
+    {
+      "id": "room",
+      "position_m": [
+        -3,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      },
+      "projection": {
+        "kind": "stereo_pair_half_gain_v1",
+        "width_m": 2
+      },
+      "signal": {
+        "kind": "processed_outputs",
+        "source_id": "3c8c368bb1c0409738055653cc7f2148473690980c8ebd9f4bb030861df520fd",
+        "members": [
+          "bus:room"
+        ]
+      }
+    }
+  ],
+  "poses": [
+    {
+      "id": "forward",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "orientation_degrees": {
+        "yaw": 0,
+        "pitch": 0,
+        "roll": 0
+      }
+    }
+  ],
+  "clock": "original-project-frames-v1",
+  "control_quantum_frames": 1024
+}

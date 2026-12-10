@@ -1,0 +1,43 @@
+[[tracks]]
+id = "electric-piano"
+instrument = "electric-piano"
+gain_db = -10
+pan = 0
+regions = [
+  { bars = [1, 1], pattern = "low" },
+  { bars = [2, 2], pattern = "high" },
+  { bars = [3, 3], pattern = "phrase" },
+]
+
+[[tracks]]
+id = "bell"
+instrument = "bell"
+gain_db = -10
+pan = 0
+regions = [
+  { bars = [5, 5], pattern = "low" },
+  { bars = [6, 6], pattern = "high" },
+  { bars = [7, 7], pattern = "phrase" },
+]
+
+[[tracks]]
+id = "reed"
+instrument = "reed"
+gain_db = -10
+pan = 0
+regions = [
+  { bars = [9, 9], pattern = "low" },
+  { bars = [10, 10], pattern = "high" },
+  { bars = [11, 11], pattern = "phrase" },
+]
+
+[[tracks]]
+id = "pad"
+instrument = "pad"
+gain_db = -10
+pan = 0
+regions = [
+  { bars = [13, 13], pattern = "low" },
+  { bars = [14, 14], pattern = "high" },
+  { bars = [15, 15], pattern = "phrase" },
+]

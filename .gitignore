@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.balag-cache/
+refs-cache/
+*.wav
+*.flac
+*.mp3
+*.so
+*.dll
+*.scx
+*.egg-info/
+.ruff_cache/
+build/
+dist/
+.balag-local/

@@ -1,0 +1,33 @@
+id = "pulse"
+output = "body"
+
+[envelope]
+attack = 0.002
+decay = 0.04
+release = 0.03
+sustain = 0.8
+type = "adsr"
+
+[[modulation_routes]]
+id = "velocity"
+amount = 1
+mode = "multiply"
+source = "touch"
+target = "$amplitude"
+
+[modulators]
+
+[modulators.touch]
+curve = 1
+shape = "touch"
+
+[[nodes]]
+id = "sine"
+frequency = "$frequency"
+op = "sine"
+
+[[nodes]]
+id = "body"
+a = "sine"
+b = 0.6
+op = "multiply"

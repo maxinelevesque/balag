@@ -1,0 +1,39 @@
+[[tracks]]
+id = "kick"
+instrument = "kick"
+gain_db = -7
+regions = [{bars = [1, 32], pattern = "four"}]
+
+[[tracks]]
+id = "bass"
+instrument = "bass"
+gain_db = -12
+regions = [{bars = [1, 15], pattern = "bass"}, {bars = [16, 16], pattern = "bass_fill"}, {bars = [17, 31], pattern = "bass"}, {bars = [32, 32], pattern = "bass_fill"}]
+
+[[tracks]]
+id = "hat"
+instrument = "hat"
+gain_db = -21
+pan = 0.25
+regions = [{bars = [1, 32], pattern = "offbeat"}]
+
+[[tracks]]
+id = "closed"
+instrument = "closed"
+gain_db = -28
+pan = -0.25
+gain_automation = [[1, -6], [9, 0], [25, -3], [33, 0]]
+regions = [{bars = [5, 32], pattern = "closed"}]
+
+[[tracks]]
+id = "clap"
+instrument = "clap"
+gain_db = -17
+regions = [{bars = [9, 32], pattern = "clap"}]
+
+[[tracks]]
+id = "stab"
+instrument = "stab"
+gain_db = -23
+pan = -0.15
+regions = [{bars = [17, 32], pattern = "stab"}]

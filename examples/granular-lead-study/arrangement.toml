@@ -1,0 +1,10 @@
+[[tracks]]
+id = "gold-thread"
+instrument = "held"
+gain_db = -16
+regions = [
+  { bars = [1, 1], pattern = "phrase-1" },
+  { bars = [2, 2], pattern = "phrase-2" },
+  { bars = [3, 3], pattern = "phrase-3" },
+  { bars = [4, 4], pattern = "phrase-4" },
+]

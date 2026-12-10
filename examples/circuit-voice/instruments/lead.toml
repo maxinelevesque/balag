@@ -1,0 +1,74 @@
+id = "lead"
+output = "carrier"
+
+[envelope]
+attack_resistance_ohm = 5000
+attack_trip_fraction = 0.9
+capacitance_f = 1e-06
+control_reconstruction = "zoh"
+decay_resistance_ohm = 20000
+done_voltage_v = 1e-05
+initial_voltage_v = 0
+model = "rc_envelope_v1"
+release_resistance_ohm = 10000
+retrigger = "retain_charge"
+state = "per_note_initial"
+supply_v = 5
+sustain_fraction = 0.4
+type = "circuit_rc"
+
+[[nodes]]
+id = "carrier"
+frequency = "$frequency"
+output = "triangle"
+capacitance_f = 1e-08
+control_reconstruction = "zoh"
+duty = 0.5
+initial_direction = 1
+initial_voltage_v = 0
+model = "relaxation_oscillator_v1"
+op = "circuit_oscillator"
+output_gain = 1
+output_volts_per_fs = 1
+state = "per_note_initial"
+sync = 0
+sync_volts_per_fs = 1
+threshold_v = 1
+
+[quality]
+circuit_preset = "studio"
+oversample = 4
+
+[[wave_processors]]
+id = "filter"
+output = "lowpass24"
+capacitance_f = 1e-08
+control_reconstruction = "zoh"
+cutoff_hz = 1200
+dc_gain_compensation = false
+feedback = 2
+initial_voltages_v = [0, 0, 0, 0]
+input_attenuation = 1
+input_drive = 1
+input_volts_per_fs = 0.1
+kind = "circuit_ladder"
+model = "transistor_ladder_v1"
+output_gain = 1
+state = "per_note_initial"
+temperature_k = 300
+
+[[wave_processors]]
+id = "vca"
+bias_resistance_ohm = 100000
+control_reconstruction = "zoh"
+control_voltage_v = "$envelope_v"
+input_attenuation = 1
+input_drive = 1
+input_volts_per_fs = 0.1
+kind = "circuit_vca"
+load_resistance_ohm = 10000
+model = "differential_vca_v1"
+output_gain = 1
+output_volts_per_fs = 1
+state = "memoryless"
+temperature_k = 300

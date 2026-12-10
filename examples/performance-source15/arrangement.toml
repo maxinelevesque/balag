@@ -1,0 +1,66 @@
+[[tracks]]
+id = "lead"
+instrument = "lead"
+gain_db = -18
+pan = 0
+regions = [
+]
+
+[[tracks.notes]]
+id = "n1"
+at_q = [1, 1]
+duration_q = [1, 1]
+pitch = "D4"
+
+[[tracks.notes]]
+id = "n2"
+at_q = [2, 1]
+duration_q = [1, 1]
+pitch = "E4"
+
+[[tracks.notes]]
+id = "n3"
+at_q = [3, 1]
+duration_q = [1, 1]
+pitch = "F#4"
+
+[[tracks.notes]]
+id = "n4"
+at_q = [4, 1]
+duration_q = [1, 1]
+pitch = "G4"
+
+[[tracks.notes]]
+id = "cross"
+at_q = [25, 3]
+duration_q = [13, 3]
+pitch = "A4"
+touch = 0.7
+
+[[tracks.phrases]]
+id = "held"
+at_q = [0, 1]
+connection = "held"
+glide_q = [1, 4]
+length_q = [8, 1]
+
+[[tracks.phrases.touch_curve]]
+at_q = [0, 1]
+multiplier = 0.5
+
+[[tracks.phrases.touch_curve]]
+at_q = [4, 1]
+multiplier = 1.5
+
+[[tracks.phrases.touch_curve]]
+at_q = [8, 1]
+multiplier = 0.5
+
+[[tracks]]
+id = "pulse"
+instrument = "pulse"
+gain_db = -24
+pan = 0
+regions = [
+  { bars = [1, 4], pattern = "pulse" },
+]

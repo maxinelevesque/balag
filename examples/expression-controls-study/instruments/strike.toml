@@ -1,0 +1,86 @@
+id = "strike"
+output = "gain"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -4, -6]
+gate = "one_shot"
+levels = [0, 1, 0.35, 0]
+seconds = [0.004, 0.12, 0.5]
+type = "segments"
+
+[envelopes.tone]
+curves = [-4, "linear"]
+gate = "one_shot"
+levels = [1, 0.25, 0]
+seconds = [0.025, 0.4]
+type = "segments"
+
+[[modulation_routes]]
+id = "transient"
+amount = 7000
+mode = "add"
+source = "tone"
+target = "cutoff"
+
+[[modulation_routes]]
+id = "brightness"
+amount = 1200
+mode = "add"
+source = "touch"
+target = "cutoff"
+
+[[modulation_routes]]
+id = "expression"
+amount = 0.6
+mode = "multiply"
+offset = 0.4
+source = "touch"
+target = "$amplitude"
+
+[modulators]
+
+[modulators.tone]
+envelope = "tone"
+shape = "envelope"
+time_origin = "note"
+
+[modulators.touch]
+curve = 1.3
+shape = "touch"
+
+[[nodes]]
+id = "osc"
+frequency = "$frequency"
+op = "saw"
+
+[[nodes]]
+id = "filter"
+frequency = "$param:cutoff"
+input = "osc"
+op = "lowpass"
+
+[[nodes]]
+id = "gain"
+a = "filter"
+b = "$param:level"
+op = "multiply"
+
+[parameters]
+
+[parameters.cutoff]
+default = 700
+max = 10000
+min = 150
+unit = "hz"
+
+[parameters.level]
+default = 0.6
+max = 1
+min = 0
+unit = "dimensionless"

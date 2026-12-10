@@ -1,0 +1,7 @@
+id = "kick"
+output = "body"
+envelope = {attack = 0.001, decay = 0.32}
+nodes = [
+  {id = "pitch", op = "pitch_envelope", start = 155, end = 47, seconds = 0.045},
+  {id = "body", op = "sine", frequency = "pitch"},
+]

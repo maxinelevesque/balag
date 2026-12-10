@@ -1,0 +1,41 @@
+id = "metal"
+
+[envelope]
+attack = 0.0001
+decay = 0.01
+release = 0.8
+sustain = 1
+type = "adsr"
+
+[excitation]
+kind = "impulse"
+level = 0.4
+touch_curve = 1.2
+
+[quality]
+oversample = 2
+
+[resonator]
+decay_scale = 1
+gain = 0.5
+kind = "modal"
+
+[[resonator.modes]]
+decay_seconds = 2.8
+level = 0.5
+ratio = 1
+
+[[resonator.modes]]
+decay_seconds = 1.4
+level = 0.25
+ratio = 2.756
+
+[[resonator.modes]]
+decay_seconds = 0.8
+level = 0.15
+ratio = 5.404
+
+[[resonator.modes]]
+decay_seconds = 0.4
+level = 0.1
+ratio = 8.933

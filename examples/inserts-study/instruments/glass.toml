@@ -1,0 +1,28 @@
+id = "glass"
+output = "voice"
+[envelope]
+attack = 0.002
+decay = 0.35
+[[nodes]]
+id = "fundamental"
+op = "sine"
+frequency = "$frequency"
+[[nodes]]
+id = "bright_frequency"
+op = "multiply"
+a = "$frequency"
+b = 3
+[[nodes]]
+id = "partial"
+op = "sine"
+frequency = "bright_frequency"
+[[nodes]]
+id = "quiet_partial"
+op = "multiply"
+a = "partial"
+b = 0.25
+[[nodes]]
+id = "voice"
+op = "add"
+a = "fundamental"
+b = "quiet_partial"

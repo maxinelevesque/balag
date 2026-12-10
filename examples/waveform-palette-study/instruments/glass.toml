@@ -1,0 +1,71 @@
+id = "glass"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -3]
+gate = "note"
+levels = [0, 1, 0.45, 0]
+seconds = [0.003, 0.35, 1.6]
+sustain_node = 2
+type = "segments"
+
+[envelopes.spark]
+curves = ["linear", -3]
+gate = "one_shot"
+levels = [1, 0.2, 0]
+seconds = [0.08, 1.1]
+type = "segments"
+
+[[modulation_routes]]
+id = "partial-attack"
+amount = 0.1
+mode = "add"
+source = "spark"
+target = "spark"
+
+[modulators]
+
+[modulators.spark]
+envelope = "spark"
+shape = "envelope"
+time_origin = "note"
+
+[parameters]
+
+[parameters.spark]
+default = 0.05
+max = 0.15
+min = 0
+unit = "dimensionless"
+
+[quality]
+oversample = 4
+
+[spectrum]
+kind = "additive"
+
+[[spectrum.partials]]
+level = 0.52
+ratio = 1
+
+[[spectrum.partials]]
+level = 0.17
+ratio = 2
+
+[[spectrum.partials]]
+level = 0.1
+ratio = 3
+
+[[spectrum.partials]]
+level = "$param:spark"
+phase_cycles = 0.12
+ratio = 4.01
+
+[[spectrum.partials]]
+level = 0.06
+ratio = 6.02

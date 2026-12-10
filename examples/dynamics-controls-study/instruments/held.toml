@@ -1,0 +1,14 @@
+id = "held"
+output = "osc"
+
+[envelope]
+attack = 0.02
+decay = 0.1
+release = 0.4
+sustain = 1
+type = "adsr"
+
+[[nodes]]
+id = "osc"
+frequency = "$frequency"
+op = "sine"

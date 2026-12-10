@@ -1,0 +1,7 @@
+schema_version = 12
+title = "Spectral light — morph, fold, glass and reed"
+tempo = 120
+bars = 18
+sample_rate = 24000
+seed = 59
+master_gain_db = -3

@@ -1,0 +1,12 @@
+{
+  "name": "balag",
+  "version": "1.0.0-beta.1",
+  "description": "Inspect, revise, render, and review declarative music projects with the balag CLI.",
+  "author": {
+    "name": "balag maintainers"
+  },
+  "homepage": "https://maxinelevesque.github.io/balag/",
+  "repository": "https://github.com/maxinelevesque/balag",
+  "license": "MIT",
+  "icon": "./assets/icon.png"
+}

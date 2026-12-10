@@ -1,0 +1,7 @@
+schema_version = 12
+title = "Waveform control laboratory"
+tempo = 120
+bars = 3
+sample_rate = 24000
+seed = 53
+master_gain_db = 0

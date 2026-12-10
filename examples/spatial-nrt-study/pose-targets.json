@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "scene_id": "1aca5a4a3cb39e98b412ebc47e6d0840e668a85dbbaf40dc3522a8b6952d0b2f",
+  "implementation_id": "cf4664ef25d6279731b82161619a469d9922e8aa490e103af6ae82b5d9003a1d",
+  "poses": {
+    "left-yaw-000": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "left-yaw-090": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "left-yaw-180": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "left-yaw-270": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "center-yaw-000": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "center-yaw-090": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "center-yaw-180": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "center-yaw-270": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "right-yaw-000": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "right-yaw-090": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "right-yaw-180": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    },
+    "right-yaw-270": {
+      "mix.left.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.right.rms": {
+        "minimum": 1e-05,
+        "maximum": 0.05
+      },
+      "mix.left.sample-peak": {
+        "maximum": 0.5
+      },
+      "mix.right.sample-peak": {
+        "maximum": 0.5
+      },
+      "source.lead.left.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      },
+      "source.lead.right.rms": {
+        "minimum": 1e-07,
+        "maximum": 0.05
+      }
+    }
+  },
+  "sample_rate": 48000,
+  "file_frames": [
+    0,
+    1028571
+  ]
+}

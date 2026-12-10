@@ -1,0 +1,76 @@
+[[tracks]]
+id = "root"
+instrument = "pad"
+gain_db = -9
+pan = -0.2
+regions = [
+  { bars = [1, 1], pattern = "root-1" },
+  { bars = [2, 2], pattern = "root-2" },
+  { bars = [3, 3], pattern = "root-3" },
+  { bars = [4, 4], pattern = "root-4" },
+]
+
+[[tracks.effects]]
+id = "breathing"
+attack_seconds = 0.003
+knee_db = 4
+op = "compressor"
+ratio = 4
+release_seconds = 0.18
+sidechain_track = "kick"
+threshold_dbfs = -30
+
+[[tracks]]
+id = "third"
+instrument = "pad"
+gain_db = -9
+pan = 0.2
+regions = [
+  { bars = [1, 1], pattern = "third-1" },
+  { bars = [2, 2], pattern = "third-2" },
+  { bars = [3, 3], pattern = "third-3" },
+  { bars = [4, 4], pattern = "third-4" },
+]
+
+[[tracks.effects]]
+id = "breathing"
+attack_seconds = 0.003
+knee_db = 4
+op = "compressor"
+ratio = 4
+release_seconds = 0.18
+sidechain_track = "kick"
+threshold_dbfs = -30
+
+[[tracks]]
+id = "fifth"
+instrument = "pad"
+gain_db = -9
+pan = 0
+regions = [
+  { bars = [1, 1], pattern = "fifth-1" },
+  { bars = [2, 2], pattern = "fifth-2" },
+  { bars = [3, 3], pattern = "fifth-3" },
+  { bars = [4, 4], pattern = "fifth-4" },
+]
+
+[[tracks.effects]]
+id = "breathing"
+attack_seconds = 0.003
+knee_db = 4
+op = "compressor"
+ratio = 4
+release_seconds = 0.18
+sidechain_track = "kick"
+threshold_dbfs = -30
+
+[[tracks]]
+id = "kick"
+instrument = "kick"
+gain_db = -10
+regions = [
+  { bars = [1, 1], pattern = "pulse-1" },
+  { bars = [2, 2], pattern = "pulse-2" },
+  { bars = [3, 3], pattern = "pulse-3" },
+  { bars = [4, 4], pattern = "pulse-4" },
+]

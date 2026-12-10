@@ -1,0 +1,7 @@
+schema_version = 14
+title = "Breathing harmony — linked sidechain"
+tempo = 120
+bars = 4
+sample_rate = 24000
+seed = 101
+master_gain_db = -3

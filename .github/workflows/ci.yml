@@ -1,0 +1,76 @@
+# Tier 0: runs on every push and pull request, forks included. No secrets, no
+# Modal or AWS access, read-only token. Credentialed Modal/Atmos smokes are
+# separate, approval-gated workflows that arrive with the 1.0 backend work.
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: 0.13.8
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+      - run: uv sync --locked
+      - name: Ruff and source suites
+        run: uv run python scripts/dev.py check
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+      - name: Build wheel and sdist
+        run: uv build --out-dir dist
+      - name: Install the wheel outside the checkout and run the CLI
+        run: |
+          uv venv /tmp/wheel-env
+          uv pip install --python /tmp/wheel-env/bin/python "$(ls dist/*.whl)[mcp]"
+          cd "$RUNNER_TEMP"
+          /tmp/wheel-env/bin/balag doctor --json
+          /tmp/wheel-env/bin/balag init song --json
+          /tmp/wheel-env/bin/balag --project song lint --json
+          /tmp/wheel-env/bin/balag docs --json > /dev/null
+      - name: Build the site
+        run: python3 scripts/build_pages.py "$RUNNER_TEMP/site" --repository "$GITHUB_REPOSITORY"
+
+  # Stand-in for the tier-1 self-host smoke until the local backend lands:
+  # a four-bar stereo render of the bundled study with scsynth on the runner.
+  local-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends supercollider-server ffmpeg
+      - name: Install uv
+        run: curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | env UV_INSTALL_DIR="$HOME/.local/bin" sh
+      - run: uv sync --locked --no-dev
+      - name: Render and analyze four bars
+        run: |
+          cd "$RUNNER_TEMP"
+          B="uv run --project $GITHUB_WORKSPACE --locked --no-dev balag"
+          $B init song --json
+          $B --project song render --bars 1-4 --output first.wav --json > first.json
+          $B --project song analyze --manifest first.json --json
+          test -s first.wav

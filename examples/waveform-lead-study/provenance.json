@@ -1,0 +1,14 @@
+{
+  "source": "examples/gold-the-distance",
+  "composition_id": "1f0a92c9210aaa8449515f26cf5500d9fbbf02261a8c18318ede14a66f4c0b42",
+  "track": "gold-thread",
+  "source_bars": [
+    105,
+    108
+  ],
+  "destination_bars": [
+    1,
+    4
+  ],
+  "scope": "Exact literal note patterns/gates at original tempo; isolated alternate patch, not an unchanged arrangement crop."
+}

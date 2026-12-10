@@ -1,0 +1,146 @@
+{
+  "contract": "synthesis-integration-catalog-lineage-v1",
+  "catalog_id": "00b651516bcdb6173e58996e65466f141f689b114bfe34b33f8a1ce5b9df6f51",
+  "recipes": [
+    {
+      "id": "operator-electric-piano",
+      "declaration_id": "6bca8cf71a88fe10fdec6fc9b9704c3aac3f6c2b9a455d98b91ff5cce99a8ca2",
+      "source": {
+        "commit": "fe1f14e77998addb1952fa2152a91e3778df8449",
+        "path": "examples/operator-palette-study/instruments/electric-piano.toml",
+        "selector": "electric-piano",
+        "sha256": "bd732c9f61a629047fe522c668c6293a0166aa69501480c26c5d57fb0bd636b4"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase2-v1/ACCEPTANCE.md",
+        "phase": 2,
+        "state": "accepted"
+      },
+      "requires_binding": []
+    },
+    {
+      "id": "resonant-pluck",
+      "declaration_id": "585350875c5fab914d0b3dd5bc05e23f99e29a5dc905e1a456074ed1bd8fbfb2",
+      "source": {
+        "commit": "258a8f22d1f8a2024125de7454f5d10ba3a92737",
+        "path": "examples/resonant-palette-study/instruments/pluck.toml",
+        "selector": "pluck",
+        "sha256": "44f475d94a0c2238592b676c9eb1cbec9e99454d895bb7c61af675ee1c2b6fa4"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase3-v1/ACCEPTANCE.md",
+        "phase": 3,
+        "state": "accepted"
+      },
+      "requires_binding": []
+    },
+    {
+      "id": "spectral-fold-bass",
+      "declaration_id": "bfbbd6dc516988fd6547cea82a636959f1607459aad97b84fd55dbe0c65b4eb4",
+      "source": {
+        "commit": "c74c3eb3e8c67b821f550b260d007368ad8b8b9c",
+        "path": "examples/waveform-palette-study/instruments/fold-bass.toml",
+        "selector": "fold-bass",
+        "sha256": "dbb654471cf0b636af7a8aff981eeb09833e75465d54f419ece064fa60f00ebb"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase4-v1/ACCEPTANCE.md",
+        "phase": 4,
+        "state": "accepted"
+      },
+      "requires_binding": []
+    },
+    {
+      "id": "grains-halo",
+      "declaration_id": "4869777e78b10443a2c4acb035f1845ae5c5845065a81c80cbe755bd2cf1848a",
+      "source": {
+        "commit": "4a1528f3e166e74fc33b12d7edbeffcc892c5463",
+        "path": "examples/granular-palette-study/instruments/halo.toml",
+        "selector": "halo",
+        "sha256": "9dc3afd4e216f4f59ae456a7a2b6567ed937ff5d952f106c2bc977335e3f09b2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase5-v1/ACCEPTANCE.md",
+        "phase": 5,
+        "state": "accepted"
+      },
+      "requires_binding": [
+        {
+          "field": "granular.sample",
+          "how": "Bind owned sample via sample resample or a verified Phase5job source/cache; placeholder is not playable",
+          "kind": "immutable_promoted_mono_sample",
+          "verified_own_material_sha256": "17d1fdedb4cdf09d21c161d2e75a188faf6d669b6d59a662258b5a7c0f3593d3"
+        }
+      ]
+    },
+    {
+      "id": "fx-duck",
+      "declaration_id": "a781b6f3081ac039b207ad41e0b12619b8b8a0d0840054abb83113b89af33519",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/ducking-harmony-study/arrangement.toml",
+        "selector": "root",
+        "sha256": "a174e3fc89f7452b8257f46a833a78fc4d6dbd7f3c9080057dd0a26401e1040e"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/AUDITION.md",
+        "phase": 6,
+        "state": "audition_verified_full_pending"
+      },
+      "requires_binding": [
+        {
+          "field": "sidechain_track",
+          "how": "Bind the desired detector track; preserve an acyclic post-insert dependency graph",
+          "kind": "existing_track_id"
+        }
+      ]
+    },
+    {
+      "id": "fx-room",
+      "declaration_id": "ce140dea3076e68628d4ed9b3a2a97f085af6c11960f7f9bc293ed6f769c1b29",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/depth-palette-study/arrangement.toml",
+        "selector": "room",
+        "sha256": "f4f40788a32e2d7f4c4c50a616a84fffd08cb94950cd4f2a059489042be85df2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/AUDITION.md",
+        "phase": 6,
+        "state": "audition_verified_full_pending"
+      },
+      "requires_binding": []
+    },
+    {
+      "id": "fx-motion",
+      "declaration_id": "3aee69edfadda7897d0862b01984ce894ff1ad9a46adeb066461539d5f5b1e6c",
+      "source": {
+        "commit": "5816ea9f29ed997881738ead270606817ea77890",
+        "path": "examples/depth-palette-study/arrangement.toml",
+        "selector": "motion",
+        "sha256": "f4f40788a32e2d7f4c4c50a616a84fffd08cb94950cd4f2a059489042be85df2"
+      },
+      "verification": {
+        "evidence": "experiments/synthesis-phase6-v1/AUDITION.md",
+        "phase": 6,
+        "state": "audition_verified_full_pending"
+      },
+      "requires_binding": []
+    }
+  ],
+  "literal_instruments": [
+    "electric-piano",
+    "pluck",
+    "fold-bass",
+    "halo"
+  ],
+  "effect_edits": "See final arrangement literal values; catalog defaults are modified and require this study verification.",
+  "new_graph": "pulse: original pitch-envelope sine pulse; no catalog evidence claimed",
+  "sample_binding": {
+    "source_field": "instruments/halo.toml:granular.sample",
+    "saved_template_id": "own-piano-material",
+    "expected_sha256": "17d1fdedb4cdf09d21c161d2e75a188faf6d669b6d59a662258b5a7c0f3593d3",
+    "worker_action": "Bind actual newly promoted owned sample ID before immutable job snapshot; retain template-to-bound mapping and all other source bytes.",
+    "origin": "existing Phase5 owned piano resampling recipe; no reference/sample-generation API material"
+  }
+}

@@ -1,0 +1,21 @@
+schema_version = 8
+title = "Held glass — continuous production controls study"
+tempo = 120
+bars = 4
+seed = 7801
+sample_rate = 24000
+master_gain_db = -6
+master_gain_automation = [[1, -12], [2, -3], [3, -9], [5, -12]]
+master_effects = [
+  { id = "body", op = "saturate", drive_db = 3, output_gain_db = -3, automation = { drive_db = [[1, 1], [2, 6], [5, 1]] } },
+  { id = "floor", op = "highpass", frequency = 30, automation = { frequency = [[1, 25], [3, 70], [5, 25]] } },
+]
+
+[[buses]]
+id = "glass"
+gain_db = -9
+return_automation = [[1, -18], [2, -12], [3, -6], [5, -18]]
+effects = [
+  { id = "echo", op = "delay", time_beats = 0.75, taps = 4, decay = 0.5, wet = 1, automation = { wet = [[1, 0.2], [2, 1], [5, 0.5]], decay = [[1, 0.2], [3, 0.7], [5, 0.2]] } },
+  { id = "air", op = "lowpass", frequency = 3000, automation = { frequency = [[1, 1000], [3, 4500], [5, 1000]] } },
+]

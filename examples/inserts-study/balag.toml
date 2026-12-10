@@ -1,0 +1,7 @@
+schema_version = 5
+title = "Repeating glass — track inserts study"
+tempo = 120
+bars = 4
+seed = 7501
+sample_rate = 24000
+master_gain_db = -6

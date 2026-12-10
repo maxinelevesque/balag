@@ -1,0 +1,32 @@
+id = "held"
+output = "voice"
+[parameters.cutoff]
+default = 1800
+min = 200
+max = 7000
+unit = "hz"
+[parameters.level]
+default = 0.5
+min = 0.1
+max = 0.9
+unit = "dimensionless"
+[envelope]
+type = "adsr"
+attack = 0.02
+decay = 0.12
+sustain = 0.45
+release = 0.7
+[[nodes]]
+id = "source"
+op = "saw"
+frequency = "$frequency"
+[[nodes]]
+id = "filtered"
+op = "lowpass"
+input = "source"
+frequency = "$param:cutoff"
+[[nodes]]
+id = "voice"
+op = "multiply"
+a = "filtered"
+b = "$param:level"

@@ -1,0 +1,7 @@
+schema_version = 11
+title = "Excitation and ringing bodies"
+tempo = 120
+bars = 3
+sample_rate = 24000
+seed = 41
+master_gain_db = 0

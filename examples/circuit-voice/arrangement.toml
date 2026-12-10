@@ -1,0 +1,55 @@
+[[tracks]]
+id = "tone"
+instrument = "lead"
+gain_db = -18
+pan = 0
+regions = [
+]
+
+[[tracks.notes]]
+id = "n0"
+at_q = [0, 1]
+duration_q = [3, 4]
+pitch = "D3"
+
+[[tracks.notes]]
+id = "n1"
+at_q = [1, 1]
+duration_q = [3, 4]
+pitch = "F#3"
+
+[[tracks.notes]]
+id = "n2"
+at_q = [2, 1]
+duration_q = [3, 4]
+pitch = "A3"
+
+[[tracks.notes]]
+id = "n3"
+at_q = [3, 1]
+duration_q = [3, 4]
+pitch = "C#4"
+
+[[tracks.notes]]
+id = "n4"
+at_q = [4, 1]
+duration_q = [3, 4]
+pitch = "E4"
+
+[[tracks.notes]]
+id = "n5"
+at_q = [5, 1]
+duration_q = [3, 4]
+pitch = "D4"
+
+[[tracks.notes]]
+id = "n6"
+at_q = [6, 1]
+duration_q = [3, 4]
+pitch = "F#4"
+
+[[tracks.notes]]
+id = "n7"
+at_q = [7, 1]
+duration_q = [3, 4]
+pitch = "A4"

@@ -1,0 +1,7 @@
+schema_version = 14
+title = "Breathing harmony — contour around the backbeat"
+tempo = 120
+bars = 6
+sample_rate = 24000
+seed = 109
+master_gain_db = -3

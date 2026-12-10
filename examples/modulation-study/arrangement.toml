@@ -1,0 +1,13 @@
+[[tracks]]
+id = "grain"
+instrument = "grain"
+gain_db = -15
+parameters = { cutoff = 2400, level = 0.55 }
+parameter_automation = { cutoff = [[1, 1800], [5, 3600]] }
+
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "orbit"
+[[tracks.regions]]
+bars = [3, 4]
+pattern = "answer"

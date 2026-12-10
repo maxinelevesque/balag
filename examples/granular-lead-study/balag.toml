@@ -1,0 +1,10 @@
+schema_version = 13
+title = "Grains — fixed lead alternative"
+tempo = 100
+bars = 6
+beats_per_bar = 4
+sample_rate = 24000
+seed = 29
+buses = []
+master_effects = []
+master_gain_db = -6

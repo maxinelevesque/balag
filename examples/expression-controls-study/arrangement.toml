@@ -1,0 +1,25 @@
+[[tracks]]
+id = "strike"
+instrument = "strike"
+gain_db = -10
+regions = [
+  { bars = [1, 1], pattern = "low" },
+  { bars = [2, 2], pattern = "registers" },
+]
+
+[[tracks]]
+id = "held"
+instrument = "held"
+gain_db = -14
+regions = [
+  { bars = [3, 3], pattern = "held" },
+]
+
+[[tracks]]
+id = "pad"
+instrument = "pad"
+gain_db = -14
+regions = [
+  { bars = [5, 5], pattern = "pad-low" },
+  { bars = [6, 6], pattern = "pad-high" },
+]

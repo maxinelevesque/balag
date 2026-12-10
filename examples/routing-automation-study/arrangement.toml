@@ -1,0 +1,22 @@
+[[tracks]]
+id = "glass"
+instrument = "glass"
+gain_db = -18
+pan = -0.4
+# Absolute automated dB values replace this static send gain.
+sends = { glass = -12 }
+send_automation = { glass = [[1, -24], [2, -6], [3, -18], [5, -18]] }
+effects = [{ id = "air", op = "lowpass", frequency = 5000 }]
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "call"
+
+[[tracks]]
+id = "anchor"
+instrument = "glass"
+gain_db = -21
+pan = 0.4
+sends = { glass = -18 }
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "answer"

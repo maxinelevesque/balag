@@ -1,0 +1,115 @@
+id = "fold-bass"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -3]
+gate = "note"
+levels = [0, 1, 0.55, 0]
+seconds = [0.004, 0.18, 0.22]
+sustain_node = 2
+type = "segments"
+
+[envelopes.transient]
+curves = ["linear", -3]
+gate = "one_shot"
+levels = [1, 0.25, 0]
+seconds = [0.04, 0.65]
+type = "segments"
+
+[macros]
+
+[macros.bite]
+
+[[macros.bite.routes]]
+maximum = 2.6
+minimum = 0.8
+target = "drive"
+
+[[macros.bite.routes]]
+maximum = 1000
+minimum = 250
+target = "cutoff"
+
+[[modulation_routes]]
+id = "attack-opening"
+amount = 3500
+mode = "add"
+source = "transient"
+target = "cutoff"
+
+[[modulation_routes]]
+id = "touch-fold"
+amount = 1
+mode = "add"
+source = "touch"
+target = "drive"
+
+[modulators]
+
+[modulators.touch]
+curve = 1.4
+shape = "touch"
+
+[modulators.transient]
+envelope = "transient"
+shape = "envelope"
+time_origin = "note"
+
+[parameters]
+
+[parameters.bite]
+default = 0.5
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.cutoff]
+default = 450
+max = 10000
+min = 80
+unit = "hz"
+
+[parameters.drive]
+default = 1.5
+max = 6
+min = 0.25
+unit = "dimensionless"
+
+[quality]
+oversample = 4
+
+[spectrum]
+kind = "additive"
+
+[[spectrum.partials]]
+level = 0.6
+ratio = 1
+
+[[spectrum.partials]]
+level = 0.22
+ratio = 2
+
+[[spectrum.partials]]
+level = 0.12
+ratio = 3
+
+[[spectrum.partials]]
+level = 0.06
+ratio = 4
+
+[[wave_processors]]
+id = "fold"
+drive = "$param:drive"
+gain = 0.5
+kind = "fold"
+
+[[wave_processors]]
+id = "resonance"
+frequency = "$param:cutoff"
+kind = "lowpass"
+rq = 0.55

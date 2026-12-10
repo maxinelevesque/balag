@@ -1,0 +1,13 @@
+[[tracks]]
+id = "light"
+instrument = "light"
+gain_db = -18
+parameters = { cutoff = 1800, level = 0.5, release = 0.7 }
+continuous_parameters = { cutoff = [[1, 500], [3, 6000], [5, 900]], level = [[1, 0.2], [2, 0.85], [5, 0.3]] }
+
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "held"
+[[tracks.regions]]
+bars = [3, 4]
+pattern = "answer"

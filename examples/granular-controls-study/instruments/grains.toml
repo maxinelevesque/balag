@@ -1,0 +1,30 @@
+id = "grains"
+
+[envelope]
+attack = 0.0001
+decay = 0.001
+release = 1
+sustain = 1
+type = "adsr"
+
+[granular]
+seed = 73
+density_hz = 10
+duration_seconds = 0.1
+envelope = "hann"
+gain = 0.5
+max_grains = 32
+position = "$param:position"
+root_frequency_hz = 440
+sample = "owned-source"
+
+[parameters]
+
+[parameters.position]
+default = 0.25
+max = 1
+min = 0
+unit = "dimensionless"
+
+[quality]
+oversample = 1

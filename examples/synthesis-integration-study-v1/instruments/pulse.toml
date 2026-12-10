@@ -1,0 +1,18 @@
+id = "pulse"
+output = "body"
+
+[envelope]
+attack = 0.001
+decay = 0.24
+
+[[nodes]]
+id = "fall"
+end = 52
+op = "pitch_envelope"
+seconds = 0.04
+start = 145
+
+[[nodes]]
+id = "body"
+frequency = "fall"
+op = "sine"

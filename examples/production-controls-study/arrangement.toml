@@ -1,0 +1,24 @@
+[[tracks]]
+id = "glass"
+instrument = "held"
+gain_db = -18
+pan = -0.3
+continuous_parameters = { cutoff = [[1, 300], [2, 6500], [3, 800], [5, 800]], level = [[1, 0.3], [2, 0.55], [3, 0.35], [5, 0.35]] }
+sends = { glass = -12 }
+send_automation = { glass = [[1, -18], [2, -6], [3, -12], [5, -18]] }
+effects = [
+  { id = "edge", op = "saturate", drive_db = 3, output_gain_db = -3, automation = { drive_db = [[1, 0], [2, 12], [3, 3], [5, 0]] } },
+]
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "held"
+
+[[tracks]]
+id = "anchor"
+instrument = "anchor"
+gain_db = -24
+pan = 0.3
+sends = { glass = -18 }
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "answer"

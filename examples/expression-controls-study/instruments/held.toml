@@ -1,0 +1,89 @@
+id = "held"
+output = "gain"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -4, "linear", -4]
+gate = "note"
+levels = [0, 1, 0.7, 0.5, 0]
+seconds = [0.06, 0.2, 0.3, 0.8]
+sustain_node = 2
+type = "segments"
+
+[macros]
+
+[macros.motion]
+
+[[macros.motion.routes]]
+maximum = 0.35
+minimum = 0
+target = "vibrato-depth"
+
+[[macros.motion.routes]]
+maximum = 4500
+minimum = 1200
+target = "cutoff"
+
+[[modulation_routes]]
+id = "vibrato"
+amount = "$param:vibrato-depth"
+mode = "add"
+source = "vibrato"
+target = "$pitch_semitones"
+
+[modulators]
+
+[modulators.vibrato]
+delay_seconds = 0.4
+fade_seconds = 0.6
+rate_hz = 5.5
+shape = "sine"
+time_origin = "note"
+
+[[nodes]]
+id = "osc"
+frequency = "$frequency"
+op = "saw"
+
+[[nodes]]
+id = "filter"
+frequency = "$param:cutoff"
+input = "osc"
+op = "lowpass"
+
+[[nodes]]
+id = "gain"
+a = "filter"
+b = "$param:level"
+op = "multiply"
+
+[parameters]
+
+[parameters.cutoff]
+default = 700
+max = 10000
+min = 150
+unit = "hz"
+
+[parameters.level]
+default = 0.6
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.motion]
+default = 0.7
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.vibrato-depth]
+default = 0.2
+max = 0.5
+min = 0
+unit = "semitones"

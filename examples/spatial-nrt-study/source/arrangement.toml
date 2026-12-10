@@ -1,0 +1,332 @@
+[[tracks]]
+id = "lead"
+instrument = "lead"
+gain_db = -16
+pan = 0
+notes = [
+{id="lead-21",at_q=[1,2],duration_q=[41,50],pitch="F#4",touch=0.66},
+{id="lead-22",at_q=[5,4],duration_q=[41,50],pitch="A4",touch=0.685},
+{id="lead-23",at_q=[2,1],duration_q=[41,50],pitch="C#5",touch=0.71},
+{id="lead-24",at_q=[11,4],duration_q=[13,10],pitch="E5",touch=0.66},
+{id="lead-25",at_q=[4,1],duration_q=[13,10],pitch="D5",touch=0.685},
+{id="lead-26",at_q=[21,4],duration_q=[17,20],pitch="C#5",touch=0.71},
+{id="lead-27",at_q=[6,1],duration_q=[13,10],pitch="A4",touch=0.66},
+{id="lead-28",at_q=[29,4],duration_q=[3,5],pitch="F#4",touch=0.685},
+{id="lead-29",at_q=[17,2],duration_q=[41,50],pitch="F#4",touch=0.66},
+{id="lead-30",at_q=[37,4],duration_q=[41,50],pitch="A4",touch=0.685},
+{id="lead-31",at_q=[10,1],duration_q=[41,50],pitch="B4",touch=0.71},
+{id="lead-32",at_q=[43,4],duration_q=[13,10],pitch="D5",touch=0.66},
+{id="lead-33",at_q=[12,1],duration_q=[13,10],pitch="E5",touch=0.685},
+{id="lead-34",at_q=[53,4],duration_q=[17,20],pitch="D5",touch=0.71},
+{id="lead-35",at_q=[14,1],duration_q=[13,10],pitch="B4",touch=0.66},
+{id="lead-36",at_q=[61,4],duration_q=[3,5],pitch="A4",touch=0.685},
+{id="lead-37",at_q=[33,2],duration_q=[41,50],pitch="G4",touch=0.66},
+{id="lead-38",at_q=[69,4],duration_q=[41,50],pitch="B4",touch=0.685},
+{id="lead-39",at_q=[18,1],duration_q=[41,50],pitch="D5",touch=0.71},
+{id="lead-40",at_q=[75,4],duration_q=[13,10],pitch="F#5",touch=0.66},
+{id="lead-41",at_q=[20,1],duration_q=[13,10],pitch="E5",touch=0.685},
+{id="lead-42",at_q=[85,4],duration_q=[17,20],pitch="D5",touch=0.71},
+{id="lead-43",at_q=[22,1],duration_q=[13,10],pitch="B4",touch=0.66},
+{id="lead-44",at_q=[93,4],duration_q=[3,5],pitch="G4",touch=0.685},
+{id="lead-45",at_q=[49,2],duration_q=[41,50],pitch="E5",touch=0.66},
+{id="lead-46",at_q=[101,4],duration_q=[41,50],pitch="C#5",touch=0.685},
+{id="lead-47",at_q=[26,1],duration_q=[41,50],pitch="B4",touch=0.71},
+{id="lead-48",at_q=[107,4],duration_q=[13,10],pitch="A4",touch=0.66},
+{id="lead-49",at_q=[28,1],duration_q=[13,10],pitch="G4",touch=0.685},
+{id="lead-50",at_q=[117,4],duration_q=[17,20],pitch="B4",touch=0.71},
+{id="lead-51",at_q=[30,1],duration_q=[13,10],pitch="C#5",touch=0.66},
+{id="lead-52",at_q=[125,4],duration_q=[3,5],pitch="E5",touch=0.685},
+]
+
+[tracks.parameters]
+brightness = 0.24
+
+[tracks.voicing]
+connect_touching = false
+mode = "mono"
+portamento = "fingered"
+portamento_seconds = 0.075
+priority = "last"
+release_limit_seconds = 0.6
+repeat = "continue"
+retrigger = "legato"
+
+[[tracks]]
+id = "bass"
+instrument = "bass"
+gain_db = -16
+pan = 0
+notes = [
+{id="bass-33",at_q=[0,1],duration_q=[43,100],pitch="D2",touch=0.85},
+{id="bass-34",at_q=[4,5],duration_q=[27,100],pitch="D2",touch=0.63},
+{id="bass-35",at_q=[7,4],duration_q=[12,25],pitch="A2",touch=0.63},
+{id="bass-36",at_q=[5,2],duration_q=[2,5],pitch="D2",touch=0.63},
+{id="bass-37",at_q=[7,2],duration_q=[3,10],pitch="D3",touch=0.63},
+{id="bass-38",at_q=[4,1],duration_q=[1,2],pitch="D2",touch=0.85},
+{id="bass-39",at_q=[11,2],duration_q=[43,100],pitch="A2",touch=0.63},
+{id="bass-40",at_q=[27,4],duration_q=[8,25],pitch="D3",touch=0.63},
+{id="bass-41",at_q=[8,1],duration_q=[43,100],pitch="G1",touch=0.85},
+{id="bass-42",at_q=[44,5],duration_q=[27,100],pitch="G1",touch=0.63},
+{id="bass-43",at_q=[39,4],duration_q=[12,25],pitch="D2",touch=0.63},
+{id="bass-44",at_q=[21,2],duration_q=[2,5],pitch="G1",touch=0.63},
+{id="bass-45",at_q=[23,2],duration_q=[3,10],pitch="G2",touch=0.63},
+{id="bass-46",at_q=[12,1],duration_q=[1,2],pitch="G1",touch=0.85},
+{id="bass-47",at_q=[27,2],duration_q=[43,100],pitch="D2",touch=0.63},
+{id="bass-48",at_q=[59,4],duration_q=[8,25],pitch="G2",touch=0.63},
+{id="bass-49",at_q=[16,1],duration_q=[43,100],pitch="E2",touch=0.85},
+{id="bass-50",at_q=[84,5],duration_q=[27,100],pitch="E2",touch=0.63},
+{id="bass-51",at_q=[71,4],duration_q=[12,25],pitch="B2",touch=0.63},
+{id="bass-52",at_q=[37,2],duration_q=[2,5],pitch="E2",touch=0.63},
+{id="bass-53",at_q=[39,2],duration_q=[3,10],pitch="E3",touch=0.63},
+{id="bass-54",at_q=[20,1],duration_q=[1,2],pitch="E2",touch=0.85},
+{id="bass-55",at_q=[43,2],duration_q=[43,100],pitch="B2",touch=0.63},
+{id="bass-56",at_q=[91,4],duration_q=[8,25],pitch="E3",touch=0.63},
+{id="bass-57",at_q=[24,1],duration_q=[43,100],pitch="A1",touch=0.85},
+{id="bass-58",at_q=[124,5],duration_q=[27,100],pitch="A1",touch=0.63},
+{id="bass-59",at_q=[103,4],duration_q=[12,25],pitch="E2",touch=0.63},
+{id="bass-60",at_q=[53,2],duration_q=[2,5],pitch="A1",touch=0.63},
+{id="bass-61",at_q=[55,2],duration_q=[3,10],pitch="A2",touch=0.63},
+{id="bass-62",at_q=[28,1],duration_q=[1,2],pitch="A1",touch=0.85},
+{id="bass-63",at_q=[59,2],duration_q=[43,100],pitch="E2",touch=0.63},
+{id="bass-64",at_q=[123,4],duration_q=[8,25],pitch="A2",touch=0.63},
+]
+
+[tracks.parameters]
+cutoff = 780
+level = 0.65
+motion = 0.05
+
+[tracks.voicing]
+connect_touching = false
+mode = "mono"
+portamento = "fingered"
+portamento_seconds = 0.055
+priority = "last"
+release_limit_seconds = 0.6
+repeat = "rearticulate"
+retrigger = "legato"
+
+[[tracks]]
+id = "piano"
+instrument = "piano"
+gain_db = -23
+pan = 0
+notes = [
+{id="piano-49",at_q=[1,4],duration_q=[23,20],pitch="F#3",touch=0.68},
+{id="piano-50",at_q=[1,4],duration_q=[23,20],pitch="C#4",touch=0.68},
+{id="piano-51",at_q=[1,4],duration_q=[23,20],pitch="E4",touch=0.68},
+{id="piano-52",at_q=[1,4],duration_q=[23,20],pitch="A4",touch=0.68},
+{id="piano-53",at_q=[5,2],duration_q=[23,20],pitch="F#3",touch=0.48},
+{id="piano-54",at_q=[5,2],duration_q=[23,20],pitch="C#4",touch=0.48},
+{id="piano-55",at_q=[5,2],duration_q=[23,20],pitch="E4",touch=0.48},
+{id="piano-56",at_q=[5,2],duration_q=[23,20],pitch="A4",touch=0.48},
+{id="piano-57",at_q=[17,4],duration_q=[23,20],pitch="F#3",touch=0.62},
+{id="piano-58",at_q=[17,4],duration_q=[23,20],pitch="C#4",touch=0.62},
+{id="piano-59",at_q=[17,4],duration_q=[23,20],pitch="E4",touch=0.62},
+{id="piano-60",at_q=[17,4],duration_q=[23,20],pitch="A4",touch=0.62},
+{id="piano-61",at_q=[27,4],duration_q=[17,20],pitch="F#3",touch=0.47},
+{id="piano-62",at_q=[27,4],duration_q=[17,20],pitch="C#4",touch=0.47},
+{id="piano-63",at_q=[27,4],duration_q=[17,20],pitch="E4",touch=0.47},
+{id="piano-64",at_q=[27,4],duration_q=[17,20],pitch="A4",touch=0.47},
+{id="piano-65",at_q=[33,4],duration_q=[23,20],pitch="F#3",touch=0.68},
+{id="piano-66",at_q=[33,4],duration_q=[23,20],pitch="A3",touch=0.68},
+{id="piano-67",at_q=[33,4],duration_q=[23,20],pitch="B3",touch=0.68},
+{id="piano-68",at_q=[33,4],duration_q=[23,20],pitch="D4",touch=0.68},
+{id="piano-69",at_q=[21,2],duration_q=[23,20],pitch="F#3",touch=0.48},
+{id="piano-70",at_q=[21,2],duration_q=[23,20],pitch="A3",touch=0.48},
+{id="piano-71",at_q=[21,2],duration_q=[23,20],pitch="B3",touch=0.48},
+{id="piano-72",at_q=[21,2],duration_q=[23,20],pitch="D4",touch=0.48},
+{id="piano-73",at_q=[49,4],duration_q=[23,20],pitch="F#3",touch=0.62},
+{id="piano-74",at_q=[49,4],duration_q=[23,20],pitch="A3",touch=0.62},
+{id="piano-75",at_q=[49,4],duration_q=[23,20],pitch="B3",touch=0.62},
+{id="piano-76",at_q=[49,4],duration_q=[23,20],pitch="D4",touch=0.62},
+{id="piano-77",at_q=[59,4],duration_q=[17,20],pitch="F#3",touch=0.47},
+{id="piano-78",at_q=[59,4],duration_q=[17,20],pitch="A3",touch=0.47},
+{id="piano-79",at_q=[59,4],duration_q=[17,20],pitch="B3",touch=0.47},
+{id="piano-80",at_q=[59,4],duration_q=[17,20],pitch="D4",touch=0.47},
+{id="piano-81",at_q=[65,4],duration_q=[23,20],pitch="G3",touch=0.68},
+{id="piano-82",at_q=[65,4],duration_q=[23,20],pitch="B3",touch=0.68},
+{id="piano-83",at_q=[65,4],duration_q=[23,20],pitch="D4",touch=0.68},
+{id="piano-84",at_q=[65,4],duration_q=[23,20],pitch="F#4",touch=0.68},
+{id="piano-85",at_q=[37,2],duration_q=[23,20],pitch="G3",touch=0.48},
+{id="piano-86",at_q=[37,2],duration_q=[23,20],pitch="B3",touch=0.48},
+{id="piano-87",at_q=[37,2],duration_q=[23,20],pitch="D4",touch=0.48},
+{id="piano-88",at_q=[37,2],duration_q=[23,20],pitch="F#4",touch=0.48},
+{id="piano-89",at_q=[81,4],duration_q=[23,20],pitch="G3",touch=0.62},
+{id="piano-90",at_q=[81,4],duration_q=[23,20],pitch="B3",touch=0.62},
+{id="piano-91",at_q=[81,4],duration_q=[23,20],pitch="D4",touch=0.62},
+{id="piano-92",at_q=[81,4],duration_q=[23,20],pitch="F#4",touch=0.62},
+{id="piano-93",at_q=[91,4],duration_q=[17,20],pitch="G3",touch=0.47},
+{id="piano-94",at_q=[91,4],duration_q=[17,20],pitch="B3",touch=0.47},
+{id="piano-95",at_q=[91,4],duration_q=[17,20],pitch="D4",touch=0.47},
+{id="piano-96",at_q=[91,4],duration_q=[17,20],pitch="F#4",touch=0.47},
+{id="piano-100",at_q=[97,4],duration_q=[23,20],pitch="E4",touch=0.68},
+{id="piano-97",at_q=[97,4],duration_q=[23,20],pitch="G3",touch=0.68},
+{id="piano-98",at_q=[97,4],duration_q=[23,20],pitch="B3",touch=0.68},
+{id="piano-99",at_q=[97,4],duration_q=[23,20],pitch="C#4",touch=0.68},
+{id="piano-101",at_q=[53,2],duration_q=[23,20],pitch="G3",touch=0.48},
+{id="piano-102",at_q=[53,2],duration_q=[23,20],pitch="B3",touch=0.48},
+{id="piano-103",at_q=[53,2],duration_q=[23,20],pitch="C#4",touch=0.48},
+{id="piano-104",at_q=[53,2],duration_q=[23,20],pitch="E4",touch=0.48},
+{id="piano-105",at_q=[113,4],duration_q=[23,20],pitch="G3",touch=0.62},
+{id="piano-106",at_q=[113,4],duration_q=[23,20],pitch="B3",touch=0.62},
+{id="piano-107",at_q=[113,4],duration_q=[23,20],pitch="C#4",touch=0.62},
+{id="piano-108",at_q=[113,4],duration_q=[23,20],pitch="E4",touch=0.62},
+{id="piano-109",at_q=[123,4],duration_q=[17,20],pitch="G3",touch=0.47},
+{id="piano-110",at_q=[123,4],duration_q=[17,20],pitch="B3",touch=0.47},
+{id="piano-111",at_q=[123,4],duration_q=[17,20],pitch="C#4",touch=0.47},
+{id="piano-112",at_q=[123,4],duration_q=[17,20],pitch="E4",touch=0.47},
+]
+
+[tracks.voicing]
+max_voices = 12
+mode = "poly"
+release_limit_seconds = 0.9
+steal = "released-first-oldest"
+
+[[tracks]]
+id = "kick"
+instrument = "kick"
+gain_db = -20
+pan = 0
+notes = [
+{id="kick-29",at_q=[0,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-30",at_q=[3,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-31",at_q=[11,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-32",at_q=[4,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-33",at_q=[19,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-34",at_q=[6,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-35",at_q=[15,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-36",at_q=[8,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-37",at_q=[19,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-38",at_q=[43,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-39",at_q=[12,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-40",at_q=[51,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-41",at_q=[14,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-42",at_q=[31,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-43",at_q=[16,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-44",at_q=[35,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-45",at_q=[75,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-46",at_q=[20,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-47",at_q=[83,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-48",at_q=[22,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-49",at_q=[47,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-50",at_q=[24,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-51",at_q=[51,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-52",at_q=[107,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-53",at_q=[28,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-54",at_q=[115,4],duration_q=[1,10],pitch="F#1",touch=0.65},
+{id="kick-55",at_q=[30,1],duration_q=[1,10],pitch="F#1",touch=0.88},
+{id="kick-56",at_q=[63,2],duration_q=[1,10],pitch="F#1",touch=0.65},
+]
+
+[[tracks]]
+id = "hat"
+instrument = "hat"
+gain_db = -29
+pan = 0
+notes = [
+{id="hat-63",at_q=[0,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-64",at_q=[14,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-65",at_q=[1,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-66",at_q=[39,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-67",at_q=[2,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-68",at_q=[64,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-69",at_q=[3,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-70",at_q=[89,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-71",at_q=[4,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-72",at_q=[114,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-73",at_q=[5,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-74",at_q=[139,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-75",at_q=[6,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-76",at_q=[164,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-77",at_q=[7,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-78",at_q=[189,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-79",at_q=[8,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-80",at_q=[214,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-81",at_q=[9,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-82",at_q=[239,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-83",at_q=[10,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-87",at_q=[41,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-84",at_q=[264,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-88",at_q=[43,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-85",at_q=[11,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-89",at_q=[45,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-86",at_q=[289,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-90",at_q=[47,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-91",at_q=[12,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-92",at_q=[314,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-93",at_q=[13,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-94",at_q=[339,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-95",at_q=[14,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-98",at_q=[57,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-96",at_q=[364,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-99",at_q=[59,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-97",at_q=[15,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-100",at_q=[61,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-101",at_q=[63,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-102",at_q=[16,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-103",at_q=[414,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-104",at_q=[17,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-105",at_q=[439,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-106",at_q=[18,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-107",at_q=[464,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-108",at_q=[19,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-109",at_q=[489,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-110",at_q=[20,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-111",at_q=[514,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-112",at_q=[21,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-113",at_q=[539,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-114",at_q=[22,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-115",at_q=[564,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-116",at_q=[23,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-117",at_q=[589,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-118",at_q=[24,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-119",at_q=[614,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-120",at_q=[25,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-121",at_q=[639,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-122",at_q=[26,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-126",at_q=[105,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-123",at_q=[664,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-127",at_q=[107,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-124",at_q=[27,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-128",at_q=[109,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-125",at_q=[689,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-129",at_q=[111,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-130",at_q=[28,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-131",at_q=[714,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-132",at_q=[29,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-133",at_q=[739,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-134",at_q=[30,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-137",at_q=[121,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-135",at_q=[764,25],duration_q=[2,25],pitch="C5",touch=0.32},
+{id="hat-138",at_q=[123,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-136",at_q=[31,1],duration_q=[2,25],pitch="C5",touch=0.52},
+{id="hat-139",at_q=[125,4],duration_q=[3,50],pitch="C5",touch=0.29},
+{id="hat-140",at_q=[127,4],duration_q=[3,50],pitch="C5",touch=0.29},
+]
+
+[[tracks]]
+id = "snare"
+instrument = "snare"
+gain_db = -25
+pan = 0
+notes = [
+{id="snare-18",at_q=[103,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-19",at_q=[303,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-20",at_q=[503,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-21",at_q=[703,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-22",at_q=[903,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-23",at_q=[1103,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-24",at_q=[1303,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-25",at_q=[1503,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-26",at_q=[1703,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-27",at_q=[1903,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-28",at_q=[2103,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-30",at_q=[567,25],duration_q=[7,100],pitch="C4",touch=0.22},
+{id="snare-29",at_q=[2303,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-31",at_q=[2503,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-32",at_q=[2703,100],duration_q=[1,10],pitch="C4",touch=0.72},
+{id="snare-33",at_q=[2903,100],duration_q=[1,10],pitch="C4",touch=0.67},
+{id="snare-34",at_q=[3103,100],duration_q=[1,10],pitch="C4",touch=0.72},
+]

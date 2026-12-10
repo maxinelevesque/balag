@@ -1,0 +1,29 @@
+[[tracks]]
+id = "halo"
+instrument = "halo"
+gain_db = 0
+regions = [
+  { bars = [1, 1], pattern = "low" },
+  { bars = [2, 2], pattern = "high" },
+  { bars = [3, 3], pattern = "phrase" },
+]
+
+[[tracks]]
+id = "fragments"
+instrument = "fragments"
+gain_db = 0
+regions = [
+  { bars = [5, 5], pattern = "low" },
+  { bars = [6, 6], pattern = "high" },
+  { bars = [7, 7], pattern = "phrase" },
+]
+
+[[tracks]]
+id = "cloud"
+instrument = "cloud"
+gain_db = 0
+regions = [
+  { bars = [9, 9], pattern = "low" },
+  { bars = [10, 10], pattern = "high" },
+  { bars = [11, 11], pattern = "phrase" },
+]

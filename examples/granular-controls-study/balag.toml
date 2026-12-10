@@ -1,0 +1,7 @@
+schema_version = 13
+title = "Grains — deterministic owned source"
+tempo = 120
+bars = 3
+sample_rate = 24000
+seed = 67
+master_gain_db = -3

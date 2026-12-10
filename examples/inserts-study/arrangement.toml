@@ -1,0 +1,22 @@
+[[tracks]]
+id = "glass"
+instrument = "glass"
+gain_db = -18
+pan = -0.4
+effects = [
+  { id = "warmth", op = "saturate", drive_db = 6, output_gain_db = -3 },
+  { id = "echo", op = "delay", time_beats = 0.75, taps = 4, decay = 0.55, wet = 0.35 },
+  { id = "air", op = "lowpass", frequency = 5000 },
+]
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "call"
+
+[[tracks]]
+id = "anchor"
+instrument = "glass"
+gain_db = -21
+pan = 0.4
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "answer"

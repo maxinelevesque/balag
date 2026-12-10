@@ -1,0 +1,7 @@
+schema_version = 10
+title = "Operator control laboratory"
+tempo = 120
+bars = 2
+sample_rate = 24000
+seed = 31
+master_gain_db = 0

@@ -1,0 +1,28 @@
+id = "hat"
+output = "output"
+
+[envelope]
+attack = 0.001
+decay = 0.055
+
+[[nodes]]
+id = "noise"
+op = "noise"
+
+[[nodes]]
+id = "bottom"
+frequency = 5200
+input = "noise"
+op = "highpass"
+
+[[nodes]]
+id = "top"
+frequency = 10500
+input = "bottom"
+op = "lowpass"
+
+[[nodes]]
+id = "output"
+a = "top"
+b = 0.48
+op = "multiply"

@@ -1,0 +1,5 @@
+held = "A3@0.8"
+low = "C3@0.25 ~"
+pad-high = "F4@0.85"
+pad-low = "D3@0.7"
+registers = "[C4@0.6 ~] [C5@1 ~]"

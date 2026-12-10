@@ -1,0 +1,7 @@
+schema_version = 9
+title = "Expression — attack, breath, horizon"
+tempo = 120
+bars = 8
+sample_rate = 24000
+seed = 29
+master_gain_db = -6

@@ -1,0 +1,48 @@
+id = "light"
+output = "level"
+
+[parameters.cutoff]
+default = 1800
+min = 200
+max = 8000
+unit = "hz"
+
+[parameters.level]
+default = 0.5
+min = 0.05
+max = 1
+unit = "dimensionless"
+
+[parameters.release]
+default = 0.7
+min = 0.1
+max = 1.5
+unit = "seconds"
+
+[envelope]
+type = "adsr"
+attack = 0.02
+decay = 0.15
+sustain = 0.65
+release = "$param:release"
+
+[[modulations]]
+id = "pulse"
+target = "level"
+period_beats = 0.5
+depth = 0.18
+
+[[nodes]]
+id = "osc"
+op = "saw"
+frequency = "$frequency"
+[[nodes]]
+id = "filter"
+op = "lowpass"
+input = "osc"
+frequency = "$param:cutoff"
+[[nodes]]
+id = "level"
+op = "multiply"
+a = "filter"
+b = "$param:level"

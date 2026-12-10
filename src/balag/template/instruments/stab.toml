@@ -1,0 +1,7 @@
+id = "stab"
+output = "soft"
+envelope = {attack = 0.008, decay = 0.19}
+nodes = [
+  {id = "saw", op = "saw", frequency = "$frequency"},
+  {id = "soft", op = "lowpass", input = "saw", frequency = 2200},
+]

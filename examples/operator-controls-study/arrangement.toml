@@ -1,0 +1,7 @@
+[[tracks]]
+id = "tone"
+instrument = "operators"
+gain_db = -12
+regions = [
+  { bars = [1, 1], pattern = "note" },
+]

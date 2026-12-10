@@ -1,0 +1,7 @@
+schema_version = 8
+title = "Held light — continuous voice controls"
+tempo = 120
+bars = 4
+seed = 7801
+sample_rate = 24000
+master_gain_db = -3

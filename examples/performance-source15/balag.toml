@@ -1,0 +1,22 @@
+schema_version = 15
+title = "Exact performed source integration"
+tempo = 120
+bars = 4
+beats_per_bar = 4
+sample_rate = 48000
+seed = 20261130
+buses = []
+master_effects = []
+master_gain_db = 0
+
+[[tempo_map]]
+at_q = [0, 1]
+bpm = 120
+
+[[tempo_map]]
+at_q = [8, 1]
+bpm = 60
+
+[[tempo_map]]
+at_q = [16, 1]
+bpm = 120

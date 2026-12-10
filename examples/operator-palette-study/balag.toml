@@ -1,0 +1,7 @@
+schema_version = 10
+title = "Operators — glass, breath and copper"
+tempo = 120
+bars = 18
+sample_rate = 24000
+seed = 37
+master_gain_db = -3

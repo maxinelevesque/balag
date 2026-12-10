@@ -1,0 +1,7 @@
+schema_version = 13
+title = "Grains — own-piano halo, fragments and cloud"
+tempo = 120
+bars = 14
+sample_rate = 24000
+seed = 83
+master_gain_db = -3

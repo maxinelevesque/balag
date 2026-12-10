@@ -1,0 +1,8 @@
+schema_version = 21
+title = "Passing Current — dry spatial study"
+tempo = 112
+bars = 10
+beats_per_bar = 4
+sample_rate = 48000
+seed = 707
+master_gain_db = -6

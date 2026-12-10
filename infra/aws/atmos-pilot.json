@@ -1,0 +1,167 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "balag Atmos pilot: private scratch bucket, one on-demand encoding queue, service role and scoped console user. No passwords, keys or encoding jobs.",
+  "Resources": {
+    "AudioBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketName": {"Fn::Sub": "balag-atmos-${AWS::AccountId}-${AWS::Region}"},
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]},
+        "BucketEncryption": {"ServerSideEncryptionConfiguration": [
+          {"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}
+        ]},
+        "LifecycleConfiguration": {"Rules": [{
+          "Id": "ShortLivedEncodingScratch",
+          "Status": "Enabled",
+          "ExpirationInDays": 1,
+          "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 1}
+        }]}
+      }
+    },
+    "AudioBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {"Ref": "AudioBucket"},
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+              {"Fn::GetAtt": ["AudioBucket", "Arn"]},
+              {"Fn::Sub": "${AudioBucket.Arn}/*"}
+            ],
+            "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+          }]
+        }
+      }
+    },
+    "EncodingQueue": {
+      "Type": "AWS::MediaConvert::Queue",
+      "Properties": {
+        "Name": "balag-atmos-pilot",
+        "Description": "Serial on-demand balag Atmos encodes; no reservation",
+        "PricingPlan": "ON_DEMAND",
+        "Status": "ACTIVE",
+        "ConcurrentJobs": 1
+      }
+    },
+    "EncodingRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {"Fn::Sub": "balag-atmos-mediaconvert-${AWS::Region}"},
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Service": "mediaconvert.amazonaws.com"},
+            "Action": "sts:AssumeRole"
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "EncodingScratchOnly",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
+                "Resource": {"Fn::GetAtt": ["AudioBucket", "Arn"]}
+              },
+              {
+                "Effect": "Allow",
+                "Action": "s3:GetObject",
+                "Resource": {"Fn::Sub": "${AudioBucket.Arn}/input/*"}
+              },
+              {
+                "Effect": "Allow",
+                "Action": ["s3:PutObject", "s3:AbortMultipartUpload"],
+                "Resource": {"Fn::Sub": "${AudioBucket.Arn}/output/*"}
+              }
+            ]
+          }
+        }]
+      }
+    },
+    "EncoderUser": {
+      "Type": "AWS::IAM::User",
+      "Properties": {
+        "UserName": "balag-atmos",
+        "ManagedPolicyArns": [
+          {"Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/SignInLocalDevelopmentAccess"}
+        ],
+        "Policies": [{
+          "PolicyName": "AtmosPilotOnly",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "ScratchBucketMetadata",
+                "Effect": "Allow",
+                "Action": ["s3:GetBucketLocation", "s3:ListBucket", "s3:ListBucketMultipartUploads"],
+                "Resource": {"Fn::GetAtt": ["AudioBucket", "Arn"]}
+              },
+              {
+                "Sid": "ScratchObjects",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject", "s3:PutObject", "s3:DeleteObject",
+                  "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"
+                ],
+                "Resource": [
+                  {"Fn::Sub": "${AudioBucket.Arn}/input/*"},
+                  {"Fn::Sub": "${AudioBucket.Arn}/output/*"}
+                ]
+              },
+              {
+                "Sid": "SingleQueue",
+                "Effect": "Allow",
+                "Action": ["mediaconvert:CreateJob", "mediaconvert:GetQueue", "mediaconvert:ListJobs"],
+                "Resource": {"Fn::GetAtt": ["EncodingQueue", "Arn"]},
+                "Condition": {"StringEquals": {"aws:RequestedRegion": {"Ref": "AWS::Region"}}}
+              },
+              {
+                "Sid": "RegionalJobInspectionAndCancellation",
+                "Effect": "Allow",
+                "Action": ["mediaconvert:GetJob", "mediaconvert:CancelJob"],
+                "Resource": {"Fn::Sub": "arn:${AWS::Partition}:mediaconvert:${AWS::Region}:${AWS::AccountId}:jobs/*"},
+                "Condition": {"StringEquals": {"aws:RequestedRegion": {"Ref": "AWS::Region"}}}
+              },
+              {
+                "Sid": "RegionalEndpointDiscovery",
+                "Effect": "Allow",
+                "Action": "mediaconvert:DescribeEndpoints",
+                "Resource": "*",
+                "Condition": {"StringEquals": {"aws:RequestedRegion": {"Ref": "AWS::Region"}}}
+              },
+              {
+                "Sid": "PassOnlyEncodingRole",
+                "Effect": "Allow",
+                "Action": "iam:PassRole",
+                "Resource": {"Fn::GetAtt": ["EncodingRole", "Arn"]},
+                "Condition": {"StringEquals": {"iam:PassedToService": "mediaconvert.amazonaws.com"}}
+              }
+            ]
+          }
+        }]
+      }
+    }
+  },
+  "Outputs": {
+    "BucketName": {"Value": {"Ref": "AudioBucket"}},
+    "MediaConvertRoleArn": {"Value": {"Fn::GetAtt": ["EncodingRole", "Arn"]}},
+    "QueueArn": {"Value": {"Fn::GetAtt": ["EncodingQueue", "Arn"]}},
+    "ConsoleUser": {"Value": {"Ref": "EncoderUser"}},
+    "ConsoleSignInUrl": {"Value": {"Fn::Sub": "https://${AWS::AccountId}.signin.aws.amazon.com/console"}},
+    "Region": {"Value": {"Ref": "AWS::Region"}}
+  }
+}

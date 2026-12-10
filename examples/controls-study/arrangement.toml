@@ -1,0 +1,22 @@
+[[tracks]]
+id = "grain"
+instrument = "grain"
+gain_db = -15
+parameters = { cutoff = 900, decay = 0.24 }
+parameter_automation = { cutoff = [[1, 350], [5, 6000], [9, 700]], decay = [[1, 0.12], [5, 0.65], [9, 0.2]] }
+
+[[tracks.regions]]
+bars = [1, 2]
+pattern = "opening"
+[[tracks.regions]]
+bars = [3, 4]
+pattern = "answer"
+[[tracks.regions]]
+bars = [5, 6]
+pattern = "lift"
+[[tracks.regions]]
+bars = [7, 7]
+pattern = "answer"
+[[tracks.regions]]
+bars = [8, 8]
+pattern = "closing"

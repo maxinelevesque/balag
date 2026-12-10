@@ -1,0 +1,8 @@
+schema_version = 3
+title = "Opening grain — controls study"
+tempo = 120
+bars = 8
+seed = 7301
+sample_rate = 24000
+master_gain_db = -3
+

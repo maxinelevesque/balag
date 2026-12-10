@@ -1,0 +1,8 @@
+id = "clap"
+output = "snap"
+envelope = {attack = 0.002, decay = 0.09}
+nodes = [
+  {id = "noise", op = "noise"},
+  {id = "cut", op = "highpass", input = "noise", frequency = 1000},
+  {id = "snap", op = "lowpass", input = "cut", frequency = 6500},
+]

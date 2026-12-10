@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="balag is a text-based workflow for writing, rendering, and revising electronic music with agents.">
+  <title>balag — Electronic music in source</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="frame">
+    <a class="wordmark" href="./">balag</a>
+    <nav aria-label="Main">
+      <a href="#workflow">Workflow</a>
+      <a href="#install">Install</a>
+      <a href="#delivery">Delivery</a>
+    </nav>
+  </header>
+  <main class="frame">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">Electronic music<br>in source</h1>
+        <p class="lede">Give an agent a few bars, a track, and a change to make. balag renders the revised TOML project to audio you can audition.</p>
+        <a class="cta" href="#install">Make a first render <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="score" aria-hidden="true">
+        <i style="--column:1;--row:1;--length:6"></i>
+        <i style="--column:9;--row:1;--length:8"></i>
+        <i style="--column:3;--row:2;--length:6"></i>
+        <i style="--column:11;--row:2;--length:6"></i>
+        <i style="--column:1;--row:3;--length:2"></i>
+        <i style="--column:5;--row:3;--length:2"></i>
+        <i style="--column:9;--row:3;--length:2"></i>
+        <i style="--column:13;--row:3;--length:2"></i>
+        <i style="--column:5;--row:4;--length:4"></i>
+        <i style="--column:13;--row:4;--length:4"></i>
+        <i style="--column:1;--row:5;--length:4"></i>
+        <i style="--column:7;--row:5;--length:4"></i>
+        <i style="--column:13;--row:5;--length:4"></i>
+      </div>
+    </section>
+    <section id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">From a passage to an audition</h2>
+      <div class="steps">
+        <article><h3>Inspect</h3><p>Read a bounded source view by bar and track. Look up patches and source schemas from the same CLI.</p></article>
+        <article><h3>Revise</h3><p>Keep notes, instruments, automation, and mix in ordinary files. Compare revisions in musical terms before rendering.</p></article>
+        <article><h3>Listen</h3><p>Render a stereo mix or stems offline. Measure the audio, then put the audition in front of a listener.</p></article>
+      </div>
+    </section>
+    <section id="install" class="split" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">Make a first render</h2>
+        <p>From the balag source checkout on a Debian render machine, put Python 3.11+, uv, SuperCollider's server, and FFmpeg on PATH. Use the bundled 32-bar study for your first audition.</p>
+        <!-- source-links -->
+      </div>
+      <pre><code>sudo apt-get install --no-install-recommends supercollider-server ffmpeg
+uv sync --locked --no-dev
+uv run --locked --no-dev balag doctor --json
+uv run --locked --no-dev balag init song --json
+uv run --locked --no-dev balag --project song lint --json
+uv run --locked --no-dev balag --project song render --bars 1-4 \
+  --output first.wav --json &gt; first.json</code></pre>
+    </section>
+    <section id="delivery" class="split" aria-labelledby="delivery-title">
+      <h2 id="delivery-title">Audio delivery</h2>
+      <div>
+        <p>For longer spatial pieces, the compiled Modal path reuses source stages, runs independent field blocks in parallel, and keeps mastering continuous. Saved masters can be exported again without rendering the composition. This path has been verified on a 90-second study; the complete three-movement integration demo is in preparation.</p>
+        <p>Stereo and 5.1 workflows have rendered-audio evidence. The owned pilot and Honey excerpt encoded through AWS MediaConvert's channel-based Atmos path were confirmed audible and labelled Dolby Atmos on iPhone with AirPods. A full Honey export has independent core, container and level checks; full-file device review remains pending.</p>
+        <p>Native Linux Atmos playback remains unqualified. Independent height fidelity, object rendering, ADM interoperability and dynamic metadata each have their own validation requirements. The original milestone for listener-guided musical improvement remains uncertified.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="frame"><a class="wordmark" href="./">balag</a></footer>
+</body>
+</html>

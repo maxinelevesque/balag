@@ -1,0 +1,20 @@
+schema_version = 6
+title = "Shared glass — parallel send/return study"
+tempo = 120
+bars = 4
+seed = 7601
+sample_rate = 24000
+master_gain_db = -6
+
+# Bus IDs have their own namespace; this bus shares a name with a track.
+[[buses]]
+id = "glass"
+gain_db = -6
+effects = [
+  { id = "body", op = "saturate", drive_db = 12, output_gain_db = -6 },
+  { id = "echo", op = "delay", time_beats = 0.75, taps = 4, decay = 0.5, wet = 1 },
+]
+
+# A declared bus with no senders is inactive and does not render.
+[[buses]]
+id = "unused"

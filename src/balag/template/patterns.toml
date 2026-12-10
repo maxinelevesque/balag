@@ -1,0 +1,7 @@
+four = "x x x x"
+offbeat = "~ x ~ x ~ x ~ x"
+closed = "x*16"
+clap = "~ x ~ x"
+bass = "C2 ~ [C2 C2] ~ C2 ~ Eb2 G1"
+bass_fill = "C2 [~ C3] C2 ~ Eb2 G1 Bb1 [G1 C2]"
+stab = "~ ~ C4 ~ ~ Eb4 ~ G4"

@@ -1,0 +1,17 @@
+id = "kick"
+output = "gain"
+
+[envelope]
+attack = 0.001
+decay = 0.14
+
+[[nodes]]
+id = "tone"
+frequency = "$frequency"
+op = "sine"
+
+[[nodes]]
+id = "gain"
+a = "tone"
+b = 0.8
+op = "multiply"

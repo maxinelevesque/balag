@@ -1,0 +1,193 @@
+id = "lead"
+
+[envelope]
+name = "amp"
+type = "reference"
+
+[envelopes]
+
+[envelopes.amp]
+curves = ["linear", -3, -5]
+gate = "note"
+levels = [0, 1, 0.8, 0]
+seconds = [0.045, 0.25, 0.5]
+sustain_node = 2
+type = "segments"
+
+[envelopes.carrier]
+curves = ["linear", -3, -4]
+gate = "note"
+levels = [0, 1, 0.85, 0]
+seconds = [0.035, 0.2, 0.45]
+sustain_node = 2
+type = "segments"
+
+[envelopes.mod]
+curves = ["linear", -2, -4]
+gate = "note"
+levels = [0, 1, 0.52, 0]
+seconds = [0.09, 0.35, 0.4]
+sustain_node = 2
+type = "segments"
+
+[envelopes.spark]
+curves = ["linear", -4, -6]
+gate = "one_shot"
+levels = [0, 1, 0.1, 0]
+seconds = [0.001, 0.08, 0.55]
+type = "segments"
+
+[macros]
+
+[macros.brightness]
+
+[[macros.brightness.routes]]
+maximum = 4.0249999999999995
+minimum = 0.8049999999999999
+target = "index"
+
+[[modulation_routes]]
+id = "breath"
+amount = 0.3
+mode = "add"
+source = "breath"
+target = "index"
+
+[modulators]
+
+[modulators.breath]
+delay_seconds = 0.15
+fade_seconds = 0.6
+rate_hz = 0.37
+shape = "sine"
+time_origin = "note"
+
+[[operators]]
+id = "op1"
+detune_cents = -1
+envelope = "mod"
+feedback_radians = 0.2
+level = 0.75
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -4
+
+[operators.touch]
+curve = 1.3
+floor = 0.15
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[[operators]]
+id = "op2"
+detune_cents = 0
+envelope = "carrier"
+level = 0.8
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -1.5
+
+[operators.touch]
+curve = 1
+floor = 0.7
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[[operators]]
+id = "op3"
+detune_cents = 1.5
+envelope = "mod"
+level = 0.38
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -4
+
+[operators.touch]
+curve = 1.3
+floor = 0.15
+
+[operators.tuning]
+mode = "ratio"
+value = 2
+
+[[operators]]
+id = "op4"
+detune_cents = -2
+envelope = "carrier"
+level = 0.6
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -1.5
+
+[operators.touch]
+curve = 1
+floor = 0.7
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[[operators]]
+id = "op5"
+detune_cents = -0.7
+envelope = "mod"
+level = 0.22
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -4
+
+[operators.touch]
+curve = 1.3
+floor = 0.15
+
+[operators.tuning]
+mode = "ratio"
+value = 3
+
+[[operators]]
+id = "op6"
+detune_cents = 2
+envelope = "carrier"
+level = 0.35
+
+[operators.key_scale]
+breakpoint_midi = 60
+high_db_per_octave = -1.5
+
+[operators.touch]
+curve = 1
+floor = 0.7
+
+[operators.tuning]
+mode = "ratio"
+value = 1
+
+[parameters]
+
+[parameters.brightness]
+default = 0.5
+max = 1
+min = 0
+unit = "dimensionless"
+
+[parameters.index]
+default = 2.3
+max = 8
+min = 0
+unit = "radians"
+
+[quality]
+oversample = 4
+
+[routing]
+algorithm = "pairs"
+index_radians = "$param:index"

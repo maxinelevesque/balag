@@ -1,0 +1,7 @@
+schema_version = 11
+title = "Resonance — metal, wood, string and body"
+tempo = 120
+bars = 18
+sample_rate = 24000
+seed = 43
+master_gain_db = -3

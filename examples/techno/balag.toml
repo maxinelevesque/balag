@@ -1,0 +1,8 @@
+schema_version = 1
+title = "Enkidu: initial 32-bar techno study"
+tempo = 132
+bars = 32
+beats_per_bar = 4
+sample_rate = 48000
+seed = 20261113
+master_gain_db = -3

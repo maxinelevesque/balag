@@ -1,0 +1,6 @@
+schema_version = 19
+title = "Circuit-derived voice register study"
+tempo = 120
+bars = 2
+sample_rate = 24000
+seed = 1901

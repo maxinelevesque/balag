@@ -1,0 +1,7 @@
+id = "hat"
+output = "air"
+envelope = {attack = 0.001, decay = 0.11}
+nodes = [
+  {id = "noise", op = "noise"},
+  {id = "air", op = "highpass", input = "noise", frequency = 6500},
+]

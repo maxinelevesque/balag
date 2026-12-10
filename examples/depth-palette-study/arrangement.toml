@@ -1,0 +1,63 @@
+[[tracks]]
+id = "ensemble"
+instrument = "voice"
+gain_db = -10
+regions = [
+  { bars = [1, 1], pattern = "low" },
+  { bars = [2, 2], pattern = "high" },
+  { bars = [3, 3], pattern = "phrase" },
+]
+
+[[tracks.effects]]
+id = "ensemble"
+op = "chorus"
+voices = 3
+wet = 0.4
+
+[[tracks]]
+id = "diffusion"
+instrument = "voice"
+gain_db = -10
+regions = [
+  { bars = [5, 5], pattern = "low" },
+  { bars = [6, 6], pattern = "high" },
+  { bars = [7, 7], pattern = "phrase" },
+]
+
+[[tracks.effects]]
+id = "diffusion"
+coefficient = 0.62
+op = "diffuser"
+wet = 0.55
+
+[[tracks]]
+id = "room"
+instrument = "voice"
+gain_db = -10
+regions = [
+  { bars = [9, 9], pattern = "low" },
+  { bars = [10, 10], pattern = "high" },
+  { bars = [11, 11], pattern = "phrase" },
+]
+
+[[tracks.effects]]
+id = "room"
+decay_seconds = 1.4
+op = "reverb"
+wet = 0.32
+
+[[tracks]]
+id = "motion"
+instrument = "voice"
+gain_db = -10
+regions = [
+  { bars = [13, 13], pattern = "low" },
+  { bars = [14, 14], pattern = "high" },
+  { bars = [15, 15], pattern = "phrase" },
+]
+
+[[tracks.effects]]
+id = "motion"
+depth = 0.8
+op = "stereo_motion"
+rate_hz = 0.35

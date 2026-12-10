@@ -1,0 +1,51 @@
+id = "snare"
+output = "output"
+
+[envelope]
+attack = 0.001
+decay = 0.17
+
+[[nodes]]
+id = "noise"
+op = "noise"
+
+[[nodes]]
+id = "bottom"
+frequency = 1400
+input = "noise"
+op = "highpass"
+
+[[nodes]]
+id = "top"
+frequency = 6200
+input = "bottom"
+op = "lowpass"
+
+[[nodes]]
+id = "flutter"
+frequency = 110
+op = "sine"
+
+[[nodes]]
+id = "flutter-depth"
+a = "flutter"
+b = 0.28
+op = "multiply"
+
+[[nodes]]
+id = "flutter-level"
+a = "flutter-depth"
+b = 0.72
+op = "add"
+
+[[nodes]]
+id = "body"
+a = "top"
+b = "flutter-level"
+op = "multiply"
+
+[[nodes]]
+id = "output"
+a = "body"
+b = 0.6
+op = "multiply"
