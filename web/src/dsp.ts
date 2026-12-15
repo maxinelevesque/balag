@@ -141,8 +141,15 @@ export function graph(p: Part, a: Spec, rate: number, values: Spec) {
 
 export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel = 0) {
   const { patch, track, time, meter } = part
-  const a = row.attack,
-    gate = a.end_seconds - a.onset_seconds
+  const a = row.attack
+  const factor = patch.quality?.oversample ?? 1
+  // OffsetOut places attacks at their exact offset. Later control messages
+  // land on the server block containing the timestamp including the 50 ms
+  // NRT preroll. Preserve the attack's offset when counting elapsed blocks.
+  const controlBlock = (s: number) => Math.floor(((s + 0.05) * rate * factor) / 64)
+  const origin = controlBlock(a.onset_seconds)
+  const controlTime = (s: number) => ((controlBlock(s) - origin) * 64) / (rate * factor)
+  const gate = (part.track.voices && controlTime(a.end_seconds)) || a.end_seconds - a.onset_seconds
   const values: Spec = Object.create(null)
   const resolve = (v: any) => (typeof v === 'number' ? v : values[v])
   const params = Object.keys(patch.parameters ?? {})
@@ -173,7 +180,7 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
   function controls(t: number) {
     const seconds = a.onset_seconds + t
     const beat = beatAt(time, seconds)
-    while (updateIndex < a.updates.length && a.updates[updateIndex].seconds <= seconds)
+    while (updateIndex < a.updates.length && controlTime(a.updates[updateIndex].seconds) <= t + 1e-10)
       update = a.updates[updateIndex++]
     const f = pitch(t)
     for (const k of params)
@@ -277,7 +284,6 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
   }
   controls(0)
   const env = envelope(patch.envelope, gate, resolve)
-  const factor = patch.quality?.oversample ?? 1
   const render = instrument(part, a, values, resolve, rate * factor, channel)
   const selected = part.track.sample_attacks?.find((x: Spec) => x.attack_id === a.id)
   const release = selected?.release_sample && part.media![selected.release_sample]
