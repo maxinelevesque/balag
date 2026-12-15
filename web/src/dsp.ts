@@ -157,11 +157,9 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
     gain = 0
   const macroNames = Object.keys(patch.macros ?? {})
   const startBeat = beatAt(time, a.onset_seconds)
-  function controls(t: number) {
-    const seconds = a.onset_seconds + t
-    const beat = beatAt(time, seconds)
-    while (updateIndex < a.updates.length && a.updates[updateIndex].seconds <= seconds)
-      update = a.updates[updateIndex++]
+  // Glides are audio-rate MIDI ramps, independent of control-rate modulation.
+  let pitchMultiplier = 1
+  function pitch(t: number) {
     while (pitchIndex < a.pitch_segments.length) {
       const s = a.pitch_segments[pitchIndex]
       if (t < pitchStart + s.seconds) break
@@ -170,7 +168,14 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
       pitchIndex++
     }
     const s = a.pitch_segments[pitchIndex]
-    const f = s ? freq * (hz(s.target_midi) / freq) ** ((t - pitchStart) / s.seconds) : freq
+    return s ? freq * (hz(s.target_midi) / freq) ** ((t - pitchStart) / s.seconds) : freq
+  }
+  function controls(t: number) {
+    const seconds = a.onset_seconds + t
+    const beat = beatAt(time, seconds)
+    while (updateIndex < a.updates.length && a.updates[updateIndex].seconds <= seconds)
+      update = a.updates[updateIndex++]
+    const f = pitch(t)
     for (const k of params)
       values['$param:' + k] = lane(
         track.continuous_parameters?.[k],
@@ -260,7 +265,8 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
     }
     for (const k of params)
       values['$param:' + k] = clamp(targets[k], patch.parameters[k].min, patch.parameters[k].max)
-    values.$frequency = f * 2 ** (clamp(targets.$pitch_semitones, -48, 48) / 12)
+    pitchMultiplier = 2 ** (clamp(targets.$pitch_semitones, -48, 48) / 12)
+    values.$frequency = f * pitchMultiplier
     values.$touch = update.touch
     gain = update.amplitude * clamp(targets.$amplitude, 0, 4)
   }
@@ -292,7 +298,11 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
       const t = seconds - a.onset_seconds
       if ((tick++ & 31) === 0) controls(t)
       let sum = 0
-      for (let j = 0; j < factor; j++) sum += render(t + j / (rate * factor))
+      for (let j = 0; j < factor; j++) {
+        const time = t + j / (rate * factor)
+        if (a.pitch_segments.length) values.$frequency = pitch(time) * pitchMultiplier
+        sum += render(time)
+      }
       return (
         (gain * env.value(t) * sum) / factor +
         (rel && t >= gate ? update.amplitude * relGain * interpolate(rel, (t - gate) * relRate) : 0)

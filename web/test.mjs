@@ -129,3 +129,19 @@ test('sample loop, round-robin selection and release stay tied to the attack', (
   assert.ok(v.sample(a.onset_seconds + 0.05) > 0)
   assert.ok(v.sample(a.end_seconds + 0.002) < 0)
 })
+
+test('a held pitch changes inside the first control quantum', () => {
+  const part = plan(fixture('performance-source15')).parts[0]
+  part.patch = {
+    family: 'graph',
+    envelope: { type: 'adsr', attack: 0.00001, decay: 0.001, sustain: 1, release: 0.01 },
+    nodes: [{ op: 'multiply', id: 'pitch', a: '$frequency', b: 1 }],
+    output: 'pitch',
+  }
+  const row = part.voices[0]
+  row.attack.pitch_segments = [{ seconds: 1, target_midi: 74 }]
+  const v = voice(part, row, 48000, {})
+  const at = row.attack.onset_seconds
+  v.sample(at)
+  assert.ok(v.sample(at + 1 / 48000) < v.sample(at + 2 / 48000))
+})
