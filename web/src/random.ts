@@ -2,7 +2,10 @@
 // Use at schedule time, outside the audio callback.
 export function randomStream(seed: number, address: string): () => number {
   let state = 14695981039346656037n
-  for (const byte of new TextEncoder().encode(seed + '/' + address)) {
+  const key = seed + '/' + address
+  for (let i = 0; i < key.length; ++i) {
+    const byte = key.charCodeAt(i)
+    if (byte > 127) throw new Error('Expected an ASCII score address')
     state = BigInt.asUintN(64, (state ^ BigInt(byte)) * 1099511628211n)
   }
   return () => {

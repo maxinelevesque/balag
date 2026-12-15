@@ -5,9 +5,17 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "tsc && node --test test.mjs"
+    "test": "npm run build && node --test test.mjs",
+    "build": "tsc && node build.mjs",
+    "browser": "node --input-type=module -e \"import {withPage,smoke} from './browser.mjs';await withPage(smoke)\""
   },
   "devDependencies": {
+    "ajv": "8.17.1",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
     "typescript": "5.9.3"
-  }
+  },
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts"
 }

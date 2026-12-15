@@ -2,7 +2,7 @@
 
 [Proposal #1](https://github.com/maxinelevesque/balag/issues/1) starts with a portable
 score. M0 provides the exporter, schema, host types, clock and random stream.
-This package is private during development. It cannot play or render audio yet.
+The development package now includes M1 graph playback through AudioWorklet.
 
 ## Export
 
@@ -124,10 +124,35 @@ npm test
 Regenerate fixtures deliberately with `uv run python web/goldens.py` from the
 repository root. Review score changes separately from DSP changes.
 
-The next review is an audible offline and live graph cue with capability
+The first playback review covers an offline and live graph cue with capability
 reporting. Test the same scheduler against the performed clock and compare
 rendered stems before claiming Tier 1. Later PRs add adaptive transitions,
 rich families and comparative rendering, then spatial playback and device
 soak testing. Keep PM approximations, trigger-based ducking and browser HRTF
 explicitly labeled. Each needs its own evidence. A browser profile cannot
 establish glitch-free playback on physical iOS hardware.
+
+## M1 playback preview
+
+Build with `npm ci --ignore-scripts && npm run build`. Serve the complete dist
+directory over HTTPS or localhost. After a user gesture, resume the host's
+AudioContext and use the same bundle for both paths.
+
+```js
+import { BalagWeb } from './dist/index.js'
+const engine = await BalagWeb.create({context})
+const cue = await engine.load(bundle)
+console.log(cue.capabilities)
+const performance = cue.play()
+const {mix, stems} = await BalagWeb.renderOffline(bundle, {stems:true})
+```
+
+The worklet reads sorted attacks directly on the audio clock. It creates
+voices as their frames arrive. Graph controls update every 32 samples.
+Mix automation runs on AudioParams. Ramped delay times use a 1/16-quarter
+grid. The web saw, noise, random modulation, filtering and envelope timing
+are independent implementations. Expect differences from scsynth.
+Stems are processed tracks before sends and whole bus returns, before master
+processing. Offline output is bounded to 32 million stereo frames total.
+Use trusted compiler output. Structural and timing checks do not sandbox
+arbitrary DSP graphs. Run `npm run browser` on a Chrome render host after build.

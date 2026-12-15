@@ -16,8 +16,8 @@
 
 ## Experimental or limited
 
-- [Web Audio M0](../web/README.md) exports portable performance data. The
-  next milestone is live and offline graph playback. Audio parity is untested.
+- [Web Audio M1](../web/README.md) adds live and offline graph playback.
+  Adaptive playback is next. Audio parity is unverified.
 - Distributed rendering requires your own Modal account; a self-host backend
   arrives with 1.0.
 - Atmos delivery needs AWS; there is no local Atmos encoder. Height and object
