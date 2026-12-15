@@ -3,12 +3,43 @@ import { clamp, db, envelope, filter, graph, hz, tau, type Part, type Spec } fro
 import { randomStream } from './random.js'
 
 type Read = (x: any) => number
+// Interpolate control-rate changes on the processing clock. Stepping a PM
+// index or morph position creates sidebands even on an otherwise steady note.
+function parameter(key: number | string, read: Read, quantum: number) {
+  if (typeof key === 'number') return () => key
+  let target = read(key),
+    value = target,
+    left = 0,
+    delta = 0
+  return () => {
+    const next = read(key)
+    if (next !== target) {
+      target = next
+      left = quantum
+      delta = (next - value) / left
+    }
+    const current = value
+    if (left) value = --left === 0 ? target : value + delta
+    return current
+  }
+}
 function operators(p: Spec, a: Spec, v: Spec, read: Read, rate: number) {
   const signals: Spec = Object.create(null)
   const bank = p.routing.evaluation_order.map((id: string) => {
     const op = p.operators.find((o: Spec) => o.id === id)
-    const links = p.routing.links.filter((l: Spec) => l.target === id)
+    const links = p.routing.links
+      .filter((l: Spec) => l.target === id)
+      .map((l: Spec) => ({
+        source: l.source,
+        amount: parameter(l.index_radians, read, 64),
+      }))
     const env = envelope(op.envelope, a.end_seconds - a.onset_seconds, read)
+    const cents = op.detune_cents ?? 0
+    const staticTuning =
+      typeof cents === 'number' && typeof op.tuning.value === 'number'
+        ? op.tuning.value * 2 ** (cents / 1200)
+        : undefined
+    const ratio = op.tuning.mode === 'ratio'
     const key = op.key_scale,
       floor = op.touch?.floor ?? 1
     let phase = 0,
@@ -18,12 +49,10 @@ function operators(p: Spec, a: Spec, v: Spec, read: Read, rate: number) {
       response = 1,
       keyGain = 1
     return (t: number) => {
-      const f =
-        read(op.tuning.value) *
-        (op.tuning.mode === 'ratio' ? v.$frequency : 1) *
-        2 ** (read(op.detune_cents ?? 0) / 1200)
+      const tuning = staticTuning ?? read(op.tuning.value) * 2 ** (read(cents) / 1200)
+      const f = ratio ? tuning * v.$frequency : tuning
       let pm = raw * read(op.feedback_radians ?? 0)
-      for (const link of links) pm += signals[link.source] * read(link.index_radians)
+      for (const link of links) pm += signals[link.source] * link.amount()
       raw = Math.sin(phase + pm)
       phase = (phase + (tau * f) / rate) % tau
       if (v.$touch !== touch) {
@@ -49,6 +78,7 @@ function operators(p: Spec, a: Spec, v: Spec, read: Read, rate: number) {
 }
 function spectral(p: Spec, v: Spec, read: Read, rate: number) {
   const spec = p.spectrum
+  const position = parameter(spec.position ?? 0, read, 64)
   const tables = spec.frames?.map((id: string) => p.wavetables[id].partials) ?? [spec.partials]
   let phase = 0
   function sum(i: number, f: number) {
@@ -62,7 +92,7 @@ function spectral(p: Spec, v: Spec, read: Read, rate: number) {
   }
   return () => {
     const f = v.$frequency * read(spec.tuning_ratio ?? 1)
-    const x = clamp(read(spec.position ?? 0)) * (tables.length - 1)
+    const x = clamp(position()) * (tables.length - 1)
     const i = Math.floor(x),
       mix = x - i
     const y = sum(i, f) * (1 - mix) + (mix ? mix * sum(i + 1, f) : 0)
@@ -99,8 +129,15 @@ function body(spec: Spec, v: Spec, read: Read, rate: number, continuous = true) 
   }
   const modes = spec.modes.map((m: Spec) => {
     let y1 = 0,
-      y2 = 0
+      y2 = 0,
+      initialize = !continuous
     return (x: number, f: number, scale: number) => {
+      // The impulse is present both when the filter is initialized and
+      // on its first tick. Continuous excitation keeps zero initial state.
+      if (initialize) {
+        y1 = x
+        initialize = false
+      }
       const phase = (tau * f * m.ratio) / rate
       if (phase > tau * 0.45) return 0
       const radius = 10 ** (-3 / (rate * m.decay_seconds * scale))
@@ -192,6 +229,7 @@ export function instrument(part: Part, a: Spec, v: Spec, read: Read, rate: numbe
     let previous = 0,
       dc = 0
     const pole = Math.exp((-tau * 20) / rate)
+    const cutoff = parameter(s.frequency ?? 0, read, 64)
     const process = filter(rate, s.kind === 'highpass'),
       prev = render
     render = (t) => {
@@ -202,7 +240,7 @@ export function instrument(part: Part, a: Spec, v: Spec, read: Read, rate: numbe
           ? Math.tanh(driven)
           : s.kind === 'fold'
             ? 1 - Math.abs(((((driven + 1) % 4) + 4) % 4) - 2)
-            : process(x, read(s.frequency), read(s.rq ?? 1))
+            : process(x, Math.min(cutoff(), rate * 0.45), read(s.rq ?? 1))
       if ((s.kind === 'tanh' || s.kind === 'fold') && s.dc_block !== false) {
         dc = y - previous + pole * dc
         previous = y

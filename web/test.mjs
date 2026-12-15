@@ -262,3 +262,55 @@ test('audio-rate PCG retains all carries over a long noise stream', () => {
     state = BigInt.asUintN(64, state * 6364136223846793005n + 1442695040888963407n)
   }
 })
+
+import { decimate } from './dist/decimate.js'
+import { instrument } from './dist/families.js'
+test('oversampling preserves time and DC gain while rejecting folded partials', () => {
+  for (const factor of [2, 4]) {
+    const rate = 24000
+    const impulse = decimate(factor, rate, (t) => Number(Math.abs(t * rate - 64) < 1e-8))
+    const dc = decimate(factor, rate, () => 1)
+    const wave = decimate(factor, rate, (t) => Math.sin(2 * Math.PI * t * rate * 0.65))
+    const inBand = decimate(factor, rate, (t) => Math.sin(2 * Math.PI * t * rate * 0.2))
+    const taps = []
+    for (let i = 0; i < 300; i++) {
+      taps.push(impulse(i / rate))
+      const y = dc(i / rate),
+        high = wave(i / rate),
+        low = inBand(i / rate)
+      if (i < 32) continue
+      assert.ok(Math.abs(y - 1) < 1e-10)
+      assert.ok(Math.abs(high) < 0.0001)
+      assert.ok(Math.abs(low - Math.sin(2 * Math.PI * i * 0.2)) < 0.0001)
+    }
+    assert.equal(taps.indexOf(Math.max(...taps)), 64)
+  }
+})
+test('modal excitation primes the filter once and tracks the authored impulse level', () => {
+  const part = plan(fixture('resonant-controls-study')).parts[0]
+  const a = part.voices[0].attack
+  const sample = instrument(part, a, { $frequency: 440, $touch: 1 }, Number, 24000, 0)
+  const square = 10 ** (-6 / 24000)
+  const first = (4 * square * Math.cos((2 * Math.PI * 440) / 24000)) / (1 + square)
+  assert.ok(Math.abs(sample(0) - (0.3 * 0.5 * (1 + first)) / 2) < 1e-10)
+  assert.ok(Math.abs(sample(1 / 24000) - (0.3 * 0.5 * (first * (1 + first) - square - 1)) / 2) < 1e-10)
+})
+
+test('the saw retains its upper partials and omits harmonics above Nyquist', () => {
+  const part = plan(fixture('controls-study')).parts[0]
+  const a = part.voices[0].attack
+  part.patch.nodes = [{ op: 'saw', id: 'osc', frequency: 3000 }]
+  part.patch.output = 'osc'
+  const sample = instrument(part, a, {}, Number, 24000, 0)
+  let dc = 0,
+    third = 0
+  for (let i = 0; i < 16000; i++) {
+    const y = sample(i / 24000)
+    if (i >= 12000) {
+      dc += y
+      third += y * Math.cos((2 * Math.PI * 3 * i) / 8)
+    }
+  }
+  assert.ok(Math.abs(dc / 4000) < 1e-5)
+  assert.ok(Math.abs(third / 4000 - 1 / 16) < 0.0001)
+})
