@@ -37,14 +37,16 @@ export function envelope(e: Spec, gate: number, resolve: (x: any) => number) {
       : { levels: [0, 1, 0], seconds: [resolve(e.attack), resolve(e.decay)], curves: [-4, -4] }
   }
   const times: number[] = e.seconds
+  const curves = e.curves.map(Number)
+  const scales = curves.map((c: number) => (c ? 1 / Math.expm1(c) : 1))
   const split = e.gate === 'note' ? e.sustain_node : times.length
   const run = (t: number, start: number, end: number, v: number) => {
     for (let i = start; i < end; i++) {
       const next = e.levels[i + 1],
-        c = Number(e.curves[i])
+        c = curves[i]
       if (t < times[i]) {
         const x = t / times[i]
-        return v + (next - v) * (c ? Math.expm1(c * x) / Math.expm1(c) : x)
+        return v + (next - v) * (c ? Math.expm1(c * x) * scales[i] : x)
       }
       t -= times[i]
       v = next
@@ -107,6 +109,8 @@ export function graph(p: Part, a: Spec, rate: number, values: Spec) {
             if (phase < step) x += (1 - phase / step) ** 2
             if (phase > 1 - step) x -= (1 + (phase - 1) / step) ** 2
           }
+          // The reference saw spans one unit peak to peak.
+          if (n.op === 'saw') x *= -0.5
           phase = (phase + step) % 1
           break
         }
@@ -136,6 +140,21 @@ export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   return (t: number) => {
     for (let i = 0; i < nodes.length; i++) nodes[i](t)
     return values[p.patch.output]
+  }
+}
+
+// Legacy Out starts at the beginning of the containing synthesis block.
+// OffsetOut (granular and performed voices) keeps its within-block offset.
+// Derive a private render row so section membership and bundle times stay exact.
+export function renderRow(part: Part, row: Spec, rate: number) {
+  if (part.track.voices || part.patch.granular) return row
+  const hz = rate * (part.patch.quality?.oversample ?? 1)
+  const preroll = Math.round(0.05 * hz)
+  const block = (t: number) => (Math.floor((t * hz + preroll + 1e-7) / 64) * 64 - preroll) / hz
+  const a = row.attack
+  return {
+    ...row,
+    attack: { ...a, onset_seconds: block(a.onset_seconds), end_seconds: block(a.end_seconds) },
   }
 }
 

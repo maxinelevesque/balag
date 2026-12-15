@@ -111,7 +111,7 @@ def measure(left, right):
     if not a.any() or not b.any() or len(a) < rate * 0.4:
         return {"pass": False, "reason": "Silent or shorter than a loudness block."}
     meter = pyln.Meter(rate)
-    loudness = abs(meter.integrated_loudness(a) - meter.integrated_loudness(b))
+    loudness = meter.integrated_loudness(b) - meter.integrated_loudness(a)
     if not np.isfinite(loudness):
         return {"pass": False, "reason": "Below loudness gate."}
 
@@ -134,13 +134,18 @@ def measure(left, right):
     j, y, v = features(b)
     onset = float(abs(i - j) * 1000 / rate)
     corr = float(np.corrcoef(x, y)[0, 1]) if x.std() and y.std() else float(np.array_equal(x, y))
-    bands = {k: float(abs(10 * np.log10(max(u[k], 1e-30) / max(v[k], 1e-30)))) for k in u}
+    signed = {k: float(10 * np.log10(max(v[k], 1e-30) / max(u[k], 1e-30))) for k in u}
+    bands = {k: abs(delta) for k, delta in signed.items()}
     return {
-        "loudness_delta_lu": float(loudness),
+        "loudness_delta_lu": float(abs(loudness)),
+        "web_minus_python_lu": float(loudness),
         "first_onset_delta_ms": onset,
         "envelope_correlation": corr,
         "octave_delta_db": bands,
-        "pass": bool(loudness <= 1 and onset <= 2 and corr >= 0.9 and max(bands.values()) <= 2),
+        "web_minus_python_octave_db": signed,
+        "pass": bool(
+            abs(loudness) <= 1 and onset <= 2 and corr >= 0.9 and max(bands.values()) <= 2
+        ),
     }
 
 

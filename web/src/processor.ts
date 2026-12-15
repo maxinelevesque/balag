@@ -1,4 +1,4 @@
-import { voice, type Part, type Spec } from './dsp.js'
+import { renderRow, voice, type Part, type Spec } from './dsp.js'
 declare const sampleRate: number, currentFrame: number
 declare class AudioWorkletProcessor {
   port: MessagePort
@@ -8,8 +8,8 @@ declare function registerProcessor(id: string, processor: unknown): void
 class TrackProcessor extends AudioWorkletProcessor {
   part: Part
   index = 0
+  start: number
   offset: number
-  cutoff: number
   end: number
   ramps: Spec[] = []
   macros: Spec = Object.create(null)
@@ -17,11 +17,12 @@ class TrackProcessor extends AudioWorkletProcessor {
   constructor({ processorOptions: o }: { processorOptions: Spec }) {
     super()
     this.part = o.part
+    this.start = o.start
     this.offset = o.start - o.from
-    this.cutoff = o.until
     this.end = o.end
-    this.index = this.part.voices.findIndex((v) => v.attack.onset_seconds >= o.from)
-    if (this.index < 0) this.index = this.part.voices.length
+    this.part.voices = this.part.voices
+      .filter((v) => v.attack.onset_seconds >= o.from && v.attack.onset_seconds < o.until)
+      .map((v) => renderRow(this.part, v, sampleRate))
     this.port.onmessage = ({ data }) => {
       if (data.macro) {
         this.ramps = this.ramps.filter((r) => r.macro !== data.macro || r.at < data.at)
@@ -45,14 +46,15 @@ class TrackProcessor extends AudioWorkletProcessor {
             now >= r.end ? r.value : r.base + ((r.value - r.base) * (now - r.at)) / (r.end - r.at)
           if (now >= r.end) this.ramps.splice(j--, 1)
         }
+      if (now < this.start) continue
       const s = now - this.offset
-      while (
-        this.index < rows.length &&
-        rows[this.index].attack.onset_seconds <= s &&
-        rows[this.index].attack.onset_seconds < this.cutoff
-      ) {
+      while (this.index < rows.length && rows[this.index].attack.onset_seconds <= s + 1e-10) {
         const row = rows[this.index++]
-        this.active.push(outputs[0].map((_, ch) => voice(this.part, row, sampleRate, this.macros, ch)))
+        const voices = outputs[0].map((_, ch) => voice(this.part, row, sampleRate, this.macros, ch))
+        // Prime the cropped first block, including filter and oscillator state.
+        const skipped = Math.min(64, Math.floor((s - row.attack.onset_seconds) * sampleRate + 1e-7))
+        for (let k = skipped; k > 0; k--) for (const v of voices) v.sample(s - k / sampleRate)
+        this.active.push(voices)
       }
       for (let ch = 0; ch < outputs[0].length; ch++) {
         let sum = 0
@@ -70,17 +72,19 @@ class TrackProcessor extends AudioWorkletProcessor {
 }
 registerProcessor('balag-track-v1', TrackProcessor)
 
-import { depth } from './depth.js'
+import { depth, reverb } from './depth.js'
 import { lane, db } from './dsp.js'
 import { beatAt } from './clock.js'
 class EffectProcessor extends AudioWorkletProcessor {
   o: Spec
-  channels: ReturnType<typeof depth>[]
+  room?: ReturnType<typeof reverb>
+  channels: ReturnType<typeof depth>[] = []
   keys: string[]
   constructor({ processorOptions: o }: { processorOptions: Spec }) {
     super()
     this.o = o
-    this.channels = [0, 1].map((ch) => depth(o.effect, sampleRate, ch))
+    if (o.effect.op === 'reverb') this.room = reverb(o.effect, sampleRate)
+    else this.channels = [0, 1].map((ch) => depth(o.effect, sampleRate, ch))
     this.keys = Object.keys(o.effect.automation ?? {})
     this.port.onmessage = ({ data }) => {
       if (data.stop !== undefined) o.end = Math.min(o.end, data.stop)
@@ -100,9 +104,10 @@ class EffectProcessor extends AudioWorkletProcessor {
         for (const k of this.keys) e[k] = lane(e.automation[k], bar, e[k])
       }
       const level = Math.max(Math.abs(detector[0]?.[i] ?? 0), Math.abs(detector[1]?.[i] ?? 0))
+      const wet = this.room?.(inputs[0][0]?.[i] ?? 0, inputs[0][1]?.[i] ?? 0)
       for (let ch = 0; ch < 2; ch++) {
         const x = inputs[0][ch]?.[i] ?? 0
-        const y = this.channels[ch](x, t, level)
+        const y = wet ? wet[ch] : this.channels[ch](x, t, level)
         outputs[0][ch][i] = (x + (y - x) * e.wet) * db(e.output_gain_db ?? 0)
       }
     }

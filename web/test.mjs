@@ -154,7 +154,11 @@ test('balag coordinates map to browser axes', () => {
 test('grain scatter is repeatable, stereo and bounded', () => {
   const b = fixture('granular-controls-study')
   assert.match(plan(b).report[0].reason, /asset:/)
-  b.assets['owned-source'] = { status: 'bound', sha256: '0'.repeat(64), url: 'assets/' + '0'.repeat(64) }
+  b.assets['owned-source'] = {
+    status: 'bound',
+    sha256: '0'.repeat(64),
+    url: 'assets/' + '0'.repeat(64),
+  }
   const part = plan(b).parts[0]
   Object.assign(part.patch.granular, {
     output_channels: 2,
@@ -194,4 +198,67 @@ test('tape echoes start at the authored delay and recirculate', () => {
     480,
   )
   assert.ok(pcm[960] > 0 && pcm[960] < pcm[480])
+})
+
+import { renderRow } from './dist/dsp.js'
+import { reverb } from './dist/depth.js'
+
+test('legacy output uses whole blocks without moving score events or performed voices', () => {
+  const legacy = plan(fixture('buses-study')).parts[0]
+  const first = legacy.voices[0]
+  assert.equal(renderRow(legacy, first, 24000).attack.onset_seconds, -48 / 24000)
+  assert.equal(first.attack.onset_seconds, 0)
+  const performed = plan(fixture('performance-source15')).parts[0]
+  assert.equal(renderRow(performed, performed.voices[0], 48000), performed.voices[0])
+})
+
+test('compressor follows the linked input peak before thresholding', () => {
+  const compressor = depth(
+    {
+      op: 'compressor',
+      attack_seconds: 0.01,
+      release_seconds: 0.1,
+      threshold_dbfs: -20,
+      ratio: 2,
+      knee_db: 0,
+      makeup_gain_db: 0,
+    },
+    24000,
+    0,
+  )
+  assert.equal(compressor(1, 0, 1), 1)
+  let gain
+  for (let i = 1; i < 240; i++) gain = compressor(1, i / 24000, 1)
+  assert.ok(Math.abs(gain - Math.sqrt(0.1 / (1 - Math.exp(-1)))) < 1e-10)
+})
+
+test('the first reverb line sends the mid signal to both outputs before damping', () => {
+  const room = reverb(
+    { room_size: 1, predelay_seconds: 0.01, decay_seconds: 1, damping_hz: 3000 },
+    24000,
+  )
+  const first = 240 + Math.round(0.0297 * 24000)
+  for (let i = 0; i < first; i++) assert.deepEqual([...room(Number(i === 0), 0)], [0, 0])
+  assert.deepEqual([...room(0, 0)], [0.25, 0.25])
+})
+
+test('stereo motion uses the same equal-power angle as the reference', () => {
+  const motion = { op: 'stereo_motion', position: 0.5, depth: 0, phase_cycles: 0, rate_hz: 0.2 }
+  const left = depth(motion, 24000, 0)(1, 0, 0)
+  const right = depth(motion, 24000, 1)(1, 0, 0)
+  assert.ok(Math.abs(left - Math.SQRT2 * Math.cos((3 * Math.PI) / 8)) < 1e-10)
+  assert.ok(Math.abs(left * left + right * right - 2) < 1e-10)
+})
+
+test('audio-rate PCG retains all carries over a long noise stream', () => {
+  const next = randomStream(707, 'snare/noise')
+  let state = 14695981039346656037n
+  for (const byte of Buffer.from('707/snare/noise'))
+    state = BigInt.asUintN(64, (state ^ BigInt(byte)) * 1099511628211n)
+  for (let i = 0; i < 48000; i++) {
+    const rot = Number(state >> 59n)
+    const word = Number(BigInt.asUintN(32, ((state >> 18n) ^ state) >> 27n))
+    assert.equal(next(), ((word >>> rot) | (word << (32 - rot))) >>> 0)
+    state = BigInt.asUintN(64, state * 6364136223846793005n + 1442695040888963407n)
+  }
 })
