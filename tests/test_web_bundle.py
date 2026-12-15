@@ -64,6 +64,7 @@ class WebTests(unittest.TestCase):
         path = EXAMPLES / "performance-source15"
         schema = self.cli("schema", "web-bundle")
         self.assertEqual(schema, schemas.document("web-bundle"))
+        self.assertEqual(schema, json.loads((ROOT / "web/bundle.schema.json").read_text()))
         bundle = self.cli("--project", path, "export", "web")
         score = self.cli("--project", path, "score")
         self.assertEqual([e["id"] for e in bundle["events"]], [e["id"] for e in score["events"]])

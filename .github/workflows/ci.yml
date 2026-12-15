@@ -29,7 +29,7 @@ jobs:
       - run: uv sync --locked
       - name: Typecheck the Web Audio contracts and verify timing and random streams
         working-directory: web
-        run: npm ci --ignore-scripts && npm test
+        run: npm ci --ignore-scripts && npm test && npm run browser
       - name: Ruff and source suites
         run: uv run python scripts/dev.py check
 

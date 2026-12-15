@@ -1,0 +1,280 @@
+import { beatAt } from './clock.js'
+import type { Time } from './contracts.js'
+import { randomStream } from './random.js'
+
+// Dynamic fields come from the source-version-specific descriptors.
+export type Spec = Record<string, any>
+export type Lane = readonly (readonly [number, number])[]
+export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x))
+export const db = (x: number) => 10 ** (x / 20)
+export const hz = (m: number) => 440 * 2 ** ((m - 69) / 12)
+export const tau = 2 * Math.PI
+export function lane(points: Lane | undefined, x: number, fallback: number) {
+  if (!points?.length) return fallback
+  let [a, v] = points[0]
+  if (x <= a) return v
+  for (let i = 1; i < points.length; i++) {
+    const [b, w] = points[i]
+    if (x <= b) return v + ((w - v) * (x - a)) / (b - a)
+    a = b
+    v = w
+  }
+  return v
+}
+
+export function envelope(e: Spec, gate: number, resolve: (x: any) => number) {
+  if (e.type !== 'segments') {
+    const held = e.type === 'adsr'
+    e = held
+      ? {
+          levels: [0, 1, resolve(e.sustain), 0],
+          seconds: [resolve(e.attack), resolve(e.decay), resolve(e.release)],
+          sustain_node: 2,
+          curves: [-4, -4, -4],
+          gate: 'note',
+        }
+      : { levels: [0, 1, 0], seconds: [resolve(e.attack), resolve(e.decay)], curves: [-4, -4] }
+  }
+  const times: number[] = e.seconds
+  const split = e.gate === 'note' ? e.sustain_node : times.length
+  const run = (t: number, start: number, end: number, v: number) => {
+    for (let i = start; i < end; i++) {
+      const next = e.levels[i + 1],
+        c = Number(e.curves[i])
+      if (t < times[i]) {
+        const x = t / times[i]
+        return v + (next - v) * (c ? Math.expm1(c * x) / Math.expm1(c) : x)
+      }
+      t -= times[i]
+      v = next
+    }
+    return v
+  }
+  const captured = run(gate, 0, split, e.levels[0])
+  const duration =
+    e.gate === 'note'
+      ? gate + times.slice(split).reduce((a, b) => a + b, 0)
+      : times.reduce((a, b) => a + b, 0)
+  return {
+    duration,
+    value: (t: number) =>
+      t >= duration
+        ? 0
+        : t >= gate && e.gate === 'note'
+          ? run(t - gate, split, times.length, captured)
+          : run(t, 0, split, e.levels[0]),
+  }
+}
+
+export function filter(rate: number, high: boolean) {
+  let s1 = 0,
+    s2 = 0
+  return (x: number, frequency: number, rq = Math.SQRT2) => {
+    const g = Math.tan(Math.PI * clamp(frequency / rate, 0.00001, 0.49))
+    const band = (s1 + g * (x - s2)) / (1 + g * (g + rq))
+    const low = s2 + g * band
+    s1 = 2 * band - s1
+    s2 = 2 * low - s2
+    return high ? x - rq * band - low : low
+  }
+}
+
+export interface Part {
+  patch: Spec
+  track: Spec
+  time: Time
+  meter: number
+  seed: number
+  voices: Spec[]
+}
+export function graph(p: Part, a: Spec, rate: number, values: Spec) {
+  const read = (x: any) => (typeof x === 'number' ? x : values[x])
+  const nodes = p.patch.nodes.map((n: Spec) => {
+    let phase = 0
+    const process = filter(rate, n.op === 'highpass')
+    const random = n.op === 'noise' ? randomStream(p.seed, a.note_ids[0] + '/' + n.id) : null
+    return (t: number) => {
+      let x = 0
+      switch (n.op) {
+        case 'sine':
+        case 'saw': {
+          const step = clamp(read(n.frequency) / rate, 0, 0.49)
+          x = n.op === 'sine' ? Math.sin(tau * phase) : 2 * phase - 1
+          if (n.op === 'saw' && step > 0) {
+            if (phase < step) x += (1 - phase / step) ** 2
+            if (phase > 1 - step) x -= (1 + (phase - 1) / step) ** 2
+          }
+          phase = (phase + step) % 1
+          break
+        }
+        case 'noise':
+          x = random!() / 2147483648 - 1
+          break
+        case 'multiply':
+          x = read(n.a) * read(n.b)
+          break
+        case 'add':
+          x = read(n.a) + read(n.b)
+          break
+        case 'tanh':
+          x = Math.tanh(read(n.input))
+          break
+        case 'highpass':
+        case 'lowpass':
+          x = process(read(n.input), read(n.frequency))
+          break
+        case 'pitch_envelope':
+          x = read(n.start) * (read(n.end) / read(n.start)) ** clamp(t / read(n.seconds))
+          break
+      }
+      values[n.id] = x
+    }
+  })
+  return (t: number) => {
+    for (let i = 0; i < nodes.length; i++) nodes[i](t)
+    return values[p.patch.output]
+  }
+}
+
+export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
+  const { patch, track, time, meter } = part
+  const a = row.attack,
+    gate = a.end_seconds - a.onset_seconds
+  const values: Spec = Object.create(null)
+  const resolve = (v: any) => (typeof v === 'number' ? v : values[v])
+  const params = Object.keys(patch.parameters ?? {})
+  const sources: Spec = Object.create(null)
+  const mods = Object.keys(patch.modulators ?? {})
+  const targets: Spec = Object.create(null)
+  let update = a,
+    updateIndex = 0,
+    pitchIndex = 0,
+    pitchStart = 0,
+    freq = a.frequency,
+    gain = 0
+  const macroNames = Object.keys(patch.macros ?? {})
+  const startBeat = beatAt(time, a.onset_seconds)
+  function controls(t: number) {
+    const seconds = a.onset_seconds + t
+    const beat = beatAt(time, seconds)
+    while (updateIndex < a.updates.length && a.updates[updateIndex].seconds <= seconds)
+      update = a.updates[updateIndex++]
+    while (pitchIndex < a.pitch_segments.length) {
+      const s = a.pitch_segments[pitchIndex]
+      if (t < pitchStart + s.seconds) break
+      freq = hz(s.target_midi)
+      pitchStart += s.seconds
+      pitchIndex++
+    }
+    const s = a.pitch_segments[pitchIndex]
+    const f = s ? freq * (hz(s.target_midi) / freq) ** ((t - pitchStart) / s.seconds) : freq
+    for (const k of params)
+      values['$param:' + k] = lane(
+        track.continuous_parameters?.[k],
+        1 + beat / meter,
+        update.parameters?.[k] ?? a.parameters?.[k] ?? patch.parameters[k].default,
+      )
+    for (const m of patch.modulations ?? []) {
+      const spec = patch.parameters[m.target],
+        k = '$param:' + m.target
+      values[k] = clamp(
+        values[k] +
+          m.depth *
+            Math.sin(
+              tau *
+                ((beat - (m.reset === 'project' ? 0 : startBeat)) / m.period_beats +
+                  (m.phase_cycles ?? 0)),
+            ),
+        spec.min,
+        spec.max,
+      )
+    }
+    for (const name of macroNames) {
+      const spec = patch.parameters[name]
+      const x =
+        clamp((macros[name] ?? values['$param:' + name]) - spec.min, 0, spec.max - spec.min) /
+        (spec.max - spec.min)
+      for (const route of patch.macros[name].routes)
+        values['$param:' + route.target] = route.minimum + x * (route.maximum - route.minimum)
+    }
+    for (const name of mods) {
+      const m = patch.modulators[name],
+        origin = m.time_origin === 'project' ? 0 : a.onset_seconds
+      const local = seconds - origin,
+        delay = m.delay_seconds ?? 0,
+        elapsed = Math.max(0, local - delay)
+      const phase =
+        (m.phase_cycles ?? 0) +
+        (m.period_beats
+          ? (beatAt(time, origin + elapsed) - beatAt(time, origin)) / m.period_beats
+          : elapsed * (m.rate_hz ?? 0))
+      const i = Math.floor(phase),
+        x = phase - i
+      let y = 0
+      switch (m.shape) {
+        case 'touch':
+          y = update.touch ** (m.curve ?? 1)
+          break
+        case 'key':
+          y = clamp((69 + 12 * Math.log2(f / 440) - m.center_midi) / m.span_semitones, -1, 1)
+          break
+        case 'envelope':
+          y = modEnvs[name].value(local)
+          break
+        case 'sine':
+          y = Math.sin(tau * x)
+          break
+        case 'triangle':
+          y = 1 - 4 * Math.abs(x - 0.5)
+          break
+        case 'ramp':
+          y = 2 * x - 1
+          break
+        case 'square':
+          y = x < 0.5 ? 1 : -1
+          break
+        case 'step':
+          y = m.values[i % m.values.length]
+          break
+        case 'sample_hold':
+        case 'random_linear': {
+          const draw = (j: number) =>
+            randomStream(part.seed, 'mod/' + m.seed + '/' + j)() / 2147483648 - 1
+          y = draw(i)
+          if (m.shape === 'random_linear') y += (draw(i + 1) - y) * x
+          break
+        }
+      }
+      sources[name] = y * (local < delay ? 0 : m.fade_seconds ? clamp(elapsed / m.fade_seconds) : 1)
+    }
+    for (const k of params) targets[k] = values['$param:' + k]
+    targets.$amplitude = 1
+    targets.$pitch_semitones = 0
+    for (const r of patch.modulation_routes ?? []) {
+      const mul = r.mode === 'multiply'
+      const y = resolve(r.offset ?? (mul ? 1 : 0)) + sources[r.source] * resolve(r.amount)
+      targets[r.target] = mul ? targets[r.target] * y : targets[r.target] + y
+    }
+    for (const k of params)
+      values['$param:' + k] = clamp(targets[k], patch.parameters[k].min, patch.parameters[k].max)
+    values.$frequency = f * 2 ** (clamp(targets.$pitch_semitones, -48, 48) / 12)
+    gain = update.amplitude * clamp(targets.$amplitude, 0, 4)
+  }
+  const modEnvs: Spec = Object.create(null)
+  for (const k of mods) {
+    const m = patch.modulators[k]
+    if (m.shape === 'envelope') modEnvs[k] = envelope(m.envelope, gate, resolve)
+  }
+  controls(0)
+  const env = envelope(patch.envelope, gate, resolve)
+  const render = graph(part, a, rate, values)
+  let tick = 0
+  return {
+    end: Math.min(row.stop_seconds ?? Infinity, a.onset_seconds + env.duration),
+    sample(seconds: number) {
+      const t = seconds - a.onset_seconds
+      if ((tick++ & 31) === 0) controls(t)
+      return gain * env.value(t) * render(t)
+    },
+  }
+}
