@@ -21,7 +21,10 @@
   Spatial and texture previews include a [device audition](../web/HANDOFF.md).
   The [first full sweep](https://github.com/maxinelevesque/balag/actions/runs/49458705093/job/152250241598)
   passed all thresholds on one of 23 rendered projects. Five lacked public assets
-  or a supported voice. Treat these renders as previews. Physical iOS playback
+  or a supported voice. The [timing and dynamics corrections](https://github.com/maxinelevesque/balag/actions/runs/49460159521/job/152254957551)
+  brought four mixes within tolerance, including Passing Current. Only
+  performance-source15 passed on every stem too. Treat these renders as
+  previews. Physical iOS playback
   and game integration remain unverified.
 - Distributed rendering requires your own Modal account; a self-host backend
   arrives with 1.0.

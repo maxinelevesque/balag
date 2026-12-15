@@ -145,15 +145,16 @@ const {mix, stems} = await BalagWeb.renderOffline(bundle, {stems:true})
 ```
 
 The worklet reads sorted attacks directly on the audio clock. It creates
-voices as their frames arrive. Continuous controls update every 32 samples. Glides are audio-rate.
+voices as their frames arrive. Continuous controls update every 32 output frames or 64 oversampled frames.
+Glides are audio-rate.
 Performed gain updates follow 64-frame reference block timing with the
 50 ms NRT preroll accounted for. Score addresses and onset times stay intact.
 Mix automation runs on AudioParams. Ramped delay times use a 1/16-quarter
 grid. For legacy scores before v15, the worklet reconstructs the reference
 server's 64-frame output blocks including its cropped 50 ms preroll.
 Granular and performed voices retain sample offsets. The score event
-timestamps do not change. The web saw, noise, random modulation, filtering and envelope timing
-are independent implementations. Expect differences from scsynth.
+timestamps do not change. The web saw, noise, random modulation, filtering
+and envelope timing are independent implementations. Expect differences from scsynth.
 Stems are processed tracks before sends and whole bus returns, after master gain and before master
 processing. Offline output is bounded to 32 million stereo frames total.
 Use trusted compiler output. Structural and timing checks do not sandbox
@@ -196,8 +197,10 @@ asset SHA-256 before decoding. Own the rights to all supplied material.
 The worklet now includes phase modulation with previous-sample feedback,
 modal and plucked resonators, additive and interpolated harmonic frames,
 sample loops and release selection, wave shaping, sidechain dynamics,
-chorus, allpass diffusion, motion and four-line feedback reverb. Oversampling
-averages subframes. Browser decoding, interpolation, noise, antialiasing and
+chorus, allpass diffusion, motion and four-line feedback reverb.
+Oversampled voices use a windowed sinc filter with 32 output frames of
+lookahead within the current voice. Live edits can take up to 32 additional
+frames to reach the output. Browser decoding, interpolation, noise, antialiasing and
 processor responses are previews. Native circuit and mechanical models
 remain unsupported.
 

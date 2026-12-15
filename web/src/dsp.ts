@@ -1,3 +1,4 @@
+import { decimate } from './decimate.js'
 import { instrument, interpolate } from './families.js'
 import { beatAt } from './clock.js'
 import type { Time } from './contracts.js'
@@ -95,7 +96,8 @@ export interface Part {
 export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   const read = (x: any) => (typeof x === 'number' ? x : values[x])
   const nodes = p.patch.nodes.map((n: Spec) => {
-    let phase = 0
+    let phase = 0,
+      saw = 0
     const process = filter(rate, n.op === 'highpass')
     const random = n.op === 'noise' ? randomStream(p.seed, a.note_ids[0] + '/' + n.id) : null
     return (t: number) => {
@@ -104,13 +106,20 @@ export function graph(p: Part, a: Spec, rate: number, values: Spec) {
         case 'sine':
         case 'saw': {
           const step = clamp(read(n.frequency) / rate, 0, 0.49)
-          x = n.op === 'sine' ? Math.sin(tau * phase) : 2 * phase - 1
-          if (n.op === 'saw' && step > 0) {
-            if (phase < step) x += (1 - phase / step) ** 2
-            if (phase > 1 - step) x -= (1 + (phase - 1) / step) ** 2
+          if (n.op === 'sine') x = Math.sin(tau * phase)
+          else if (step > 0) {
+            // Integrate the DC-free Dirichlet kernel. A harmonic count
+            // bounded by Nyquist avoids attenuating the upper partials.
+            const harmonics = Math.floor(0.5 / step)
+            const angle = Math.PI * phase
+            const d = Math.sin(angle)
+            const impulse =
+              Math.abs(d) < 1e-10
+                ? 1
+                : (Math.sin((2 * harmonics + 1) * angle) / d - 1) / (2 * harmonics)
+            saw = 0.999 * saw + impulse
+            x = saw
           }
-          // The reference saw spans one unit peak to peak.
-          if (n.op === 'saw') x *= -0.5
           phase = (phase + step) % 1
           break
         }
@@ -319,31 +328,31 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
     level = gain,
     step = 0,
     remaining = 0
+  const end = Math.min(
+    row.stop_seconds ?? Infinity,
+    a.onset_seconds + Math.max(env.duration, rel ? gate + rel.length / relRate : 0),
+  )
+  const synth = decimate(factor, rate, (t) => {
+    if (t >= env.duration || t + a.onset_seconds >= end) return 0
+    if (tick++ % (factor === 1 ? 32 : 64) === 0) {
+      const previous = gain
+      controls(t)
+      if (previous !== gain) {
+        remaining = 64
+        step = (gain - level) / remaining
+      }
+    }
+    const amplitude = level
+    if (remaining > 0) level = --remaining === 0 ? gain : level + step
+    if (a.pitch_segments.length) values.$frequency = pitch(t) * pitchMultiplier
+    return amplitude * env.value(t) * render(t)
+  })
   return {
-    end: Math.min(
-      row.stop_seconds ?? Infinity,
-      a.onset_seconds + Math.max(env.duration, rel ? gate + rel.length / relRate : 0),
-    ),
+    end,
     sample(seconds: number) {
       const t = seconds - a.onset_seconds
-      if ((tick++ & 31) === 0) {
-        const previous = gain
-        controls(t)
-        if (previous !== gain) {
-          remaining = 64 / factor
-          step = (gain - level) / remaining
-        }
-      }
-      const amplitude = level
-      if (remaining > 0) level = --remaining === 0 ? gain : level + step
-      let sum = 0
-      for (let j = 0; j < factor; j++) {
-        const time = t + j / (rate * factor)
-        if (a.pitch_segments.length) values.$frequency = pitch(time) * pitchMultiplier
-        sum += render(time)
-      }
       return (
-        (amplitude * env.value(t) * sum) / factor +
+        synth(t) +
         (rel && t >= gate ? update.amplitude * relGain * interpolate(rel, (t - gate) * relRate) : 0)
       )
     },
