@@ -1,3 +1,5 @@
+import { decode } from './assets.js'
+import type { AssetResolver } from './contracts.js'
 import type { Bundle, Options } from './contracts.js'
 import { plan } from './plan.js'
 import { schedule } from './schedule.js'
@@ -20,8 +22,9 @@ export async function create(
   const ctx = options.context
   await prepare(ctx)
   return {
-    async load(bundle: Bundle) {
+    async load(bundle: Bundle, { assets }: { assets?: AssetResolver } = {}) {
       const { parts, report } = plan(bundle, options)
+      await decode(ctx, bundle, parts, assets)
       return {
         capabilities: report,
         play(settings: PlayOptions = {}) {
@@ -35,7 +38,7 @@ export async function create(
 
 export async function renderOffline(
   bundle: Bundle,
-  options: Options & { sampleRate?: number; stems?: boolean } = {},
+  options: Options & { assets?: AssetResolver; sampleRate?: number; stems?: boolean } = {},
 ) {
   const { parts, report } = plan(bundle, options)
   if (report.some((r) => r.action === 'blocked')) throw Error(JSON.stringify(report))
@@ -50,6 +53,7 @@ export async function renderOffline(
   async function render(stem?: string) {
     const ctx = new OfflineAudioContext(2, frames, rate)
     await prepare(ctx)
+    if (!stem) await decode(ctx, bundle, parts, options.assets)
     const run = schedule(
       { ctx, bundle, start: 0, from: 0, until, end: until },
       parts,

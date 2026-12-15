@@ -16,8 +16,9 @@
 
 ## Experimental or limited
 
-- [Web Audio M2](../web/README.md) adds live and offline graph playback.
-  Adaptive sections and controls are available. Rich voices are next. Audio parity is unverified.
+- [Web Audio M3](../web/README.md) adds live and offline graph playback.
+  Adaptive controls, rich voices and browser WAV comparison are available.
+  Spatial playback is next. Audio parity remains a measured target.
 - Distributed rendering requires your own Modal account; a self-host backend
   arrives with 1.0.
 - Atmos delivery needs AWS; there is no local Atmos encoder. Height and object

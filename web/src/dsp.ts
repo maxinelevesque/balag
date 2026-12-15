@@ -1,3 +1,4 @@
+import { instrument, interpolate } from './families.js'
 import { beatAt } from './clock.js'
 import type { Time } from './contracts.js'
 import { randomStream } from './random.js'
@@ -86,6 +87,8 @@ export interface Part {
   meter: number
   seed: number
   voices: Spec[]
+  media?: Record<string, Float32Array[]>
+  mediaRate?: number
 }
 export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   const read = (x: any) => (typeof x === 'number' ? x : values[x])
@@ -136,10 +139,17 @@ export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   }
 }
 
-export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
+export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel = 0) {
   const { patch, track, time, meter } = part
-  const a = row.attack,
-    gate = a.end_seconds - a.onset_seconds
+  const a = row.attack
+  const factor = patch.quality?.oversample ?? 1
+  // OffsetOut places attacks at their exact offset. Later control messages
+  // land on the server block containing the timestamp including the 50 ms
+  // NRT preroll. Preserve the attack's offset when counting elapsed blocks.
+  const controlBlock = (s: number) => Math.floor(((s + 0.05) * rate * factor) / 64)
+  const origin = controlBlock(a.onset_seconds)
+  const controlTime = (s: number) => ((controlBlock(s) - origin) * 64) / (rate * factor)
+  const gate = (part.track.voices && controlTime(a.end_seconds)) || a.end_seconds - a.onset_seconds
   const values: Spec = Object.create(null)
   const resolve = (v: any) => (typeof v === 'number' ? v : values[v])
   const params = Object.keys(patch.parameters ?? {})
@@ -154,11 +164,9 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
     gain = 0
   const macroNames = Object.keys(patch.macros ?? {})
   const startBeat = beatAt(time, a.onset_seconds)
-  function controls(t: number) {
-    const seconds = a.onset_seconds + t
-    const beat = beatAt(time, seconds)
-    while (updateIndex < a.updates.length && a.updates[updateIndex].seconds <= seconds)
-      update = a.updates[updateIndex++]
+  // Glides are audio-rate MIDI ramps, independent of control-rate modulation.
+  let pitchMultiplier = 1
+  function pitch(t: number) {
     while (pitchIndex < a.pitch_segments.length) {
       const s = a.pitch_segments[pitchIndex]
       if (t < pitchStart + s.seconds) break
@@ -167,7 +175,14 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
       pitchIndex++
     }
     const s = a.pitch_segments[pitchIndex]
-    const f = s ? freq * (hz(s.target_midi) / freq) ** ((t - pitchStart) / s.seconds) : freq
+    return s ? freq * (hz(s.target_midi) / freq) ** ((t - pitchStart) / s.seconds) : freq
+  }
+  function controls(t: number) {
+    const seconds = a.onset_seconds + t
+    const beat = beatAt(time, seconds)
+    while (updateIndex < a.updates.length && controlTime(a.updates[updateIndex].seconds) <= t + 1e-10)
+      update = a.updates[updateIndex++]
+    const f = pitch(t)
     for (const k of params)
       values['$param:' + k] = lane(
         track.continuous_parameters?.[k],
@@ -257,7 +272,9 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
     }
     for (const k of params)
       values['$param:' + k] = clamp(targets[k], patch.parameters[k].min, patch.parameters[k].max)
-    values.$frequency = f * 2 ** (clamp(targets.$pitch_semitones, -48, 48) / 12)
+    pitchMultiplier = 2 ** (clamp(targets.$pitch_semitones, -48, 48) / 12)
+    values.$frequency = f * pitchMultiplier
+    values.$touch = update.touch
     gain = update.amplitude * clamp(targets.$amplitude, 0, 4)
   }
   const modEnvs: Spec = Object.create(null)
@@ -267,14 +284,49 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
   }
   controls(0)
   const env = envelope(patch.envelope, gate, resolve)
-  const render = graph(part, a, rate, values)
-  let tick = 0
+  const render = instrument(part, a, values, resolve, rate * factor, channel)
+  const selected = part.track.sample_attacks?.find((x: Spec) => x.attack_id === a.id)
+  const release = selected?.release_sample && part.media![selected.release_sample]
+  const rel = release?.[channel] ?? release?.[0]
+  const relRate = rel
+    ? (part.mediaRate! *
+        (a.pitch_segments.length ? hz(a.pitch_segments.at(-1).target_midi) : a.frequency)) /
+      hz(selected.root_midi)
+    : 1
+  const relGain = rel ? db(selected.release_gain_db) * (release.length === 1 ? Math.SQRT1_2 : 1) : 0
+  // Interpolate stepped gains over the source control quantum. A held note
+  // can change touch while its oscillator is far from a zero crossing.
+  let tick = 0,
+    level = gain,
+    step = 0,
+    remaining = 0
   return {
-    end: Math.min(row.stop_seconds ?? Infinity, a.onset_seconds + env.duration),
+    end: Math.min(
+      row.stop_seconds ?? Infinity,
+      a.onset_seconds + Math.max(env.duration, rel ? gate + rel.length / relRate : 0),
+    ),
     sample(seconds: number) {
       const t = seconds - a.onset_seconds
-      if ((tick++ & 31) === 0) controls(t)
-      return gain * env.value(t) * render(t)
+      if ((tick++ & 31) === 0) {
+        const previous = gain
+        controls(t)
+        if (previous !== gain) {
+          remaining = 64 / factor
+          step = (gain - level) / remaining
+        }
+      }
+      const amplitude = level
+      if (remaining > 0) level = --remaining === 0 ? gain : level + step
+      let sum = 0
+      for (let j = 0; j < factor; j++) {
+        const time = t + j / (rate * factor)
+        if (a.pitch_segments.length) values.$frequency = pitch(time) * pitchMultiplier
+        sum += render(time)
+      }
+      return (
+        (amplitude * env.value(t) * sum) / factor +
+        (rel && t >= gate ? update.amplitude * relGain * interpolate(rel, (t - gate) * relRate) : 0)
+      )
     },
   }
 }

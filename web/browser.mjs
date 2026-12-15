@@ -43,6 +43,10 @@ export async function smoke(page) {
   await adaptive(page)
   for (const name of [
     'performance-source15',
+    'operator-controls-study',
+    'resonant-controls-study',
+    'waveform-controls-study',
+    'dynamics-controls-study',
     'production-controls-study',
     'expression-controls-study',
   ]) {

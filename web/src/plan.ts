@@ -18,11 +18,16 @@ const graphOps = [
 const q = ([n, d]: Quarter) => n / d
 function unsupported(p: Spec): string[] {
   const reasons: string[] = []
-  if (p.family !== 'graph') reasons.push(p.family)
+  if (!['graph', 'sample', 'multisample', 'operator', 'spectral', 'resonant'].includes(p.family))
+    reasons.push(p.family)
   if (!['segments', 'adsr', 'percussive', undefined].includes(p.envelope.type))
     reasons.push('envelope/' + p.envelope.type)
   for (const n of p.nodes ?? []) if (!graphOps.includes(n.op)) reasons.push('node:' + n.id + '/' + n.op)
-  for (const key of ['body_processors', 'wave_processors', 'circuit_variation', 'circuit_vca'])
+  for (const op of p.wave_processors ?? [])
+    if (!['fold', 'tanh', 'lowpass', 'highpass'].includes(op.kind))
+      reasons.push('wave_processor:' + op.kind)
+  if (![1, 2, 4].includes(p.quality?.oversample ?? 1)) reasons.push('oversample')
+  for (const key of ['circuit_variation', 'circuit_vca'])
     if (p[key] && p[key].length !== 0) reasons.push(key)
   return reasons
 }
@@ -100,6 +105,13 @@ export function plan(b: Bundle, options: Options = {}) {
     let patch: Instrument = b.instruments[track.instrument]
     if (!patch || patch.id !== track.instrument) throw Error('Missing instrument ' + track.instrument)
     const issues = unsupported(patch)
+    for (const id of [
+      (patch as Spec).sample,
+      (patch as Spec).excitation?.sample,
+      ...((track as Spec).sample_attacks ?? []).flatMap((x: Spec) => [x.sample, x.release_sample]),
+    ])
+      if (id && b.assets[id]?.status !== 'bound' && !issues.includes('asset:' + id))
+        issues.push('asset:' + id)
     if (issues.length) {
       const alternative = options.fallbacks?.[patch.id]
       const ok = alternative && unsupported(alternative).length === 0
@@ -125,7 +137,7 @@ export function plan(b: Bundle, options: Options = {}) {
       throw Error('Invalid voices ' + track.id)
     parts.push({
       patch,
-      track,
+      track: structuredClone(track),
       time: b.time,
       meter,
       seed: b.project.seed,

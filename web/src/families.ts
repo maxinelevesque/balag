@@ -1,0 +1,186 @@
+import { clamp, db, envelope, filter, graph, hz, tau, type Part, type Spec } from './dsp.js'
+import { randomStream } from './random.js'
+
+type Read = (x: any) => number
+function operators(p: Spec, a: Spec, v: Spec, read: Read, rate: number) {
+  const signals: Spec = Object.create(null)
+  const bank = p.routing.evaluation_order.map((id: string) => {
+    const op = p.operators.find((o: Spec) => o.id === id)
+    const links = p.routing.links.filter((l: Spec) => l.target === id)
+    const env = envelope(op.envelope, a.end_seconds - a.onset_seconds, read)
+    const key = op.key_scale,
+      floor = op.touch?.floor ?? 1
+    let phase = 0,
+      raw = 0
+    return (t: number) => {
+      const f =
+        read(op.tuning.value) *
+        (op.tuning.mode === 'ratio' ? v.$frequency : 1) *
+        2 ** (read(op.detune_cents ?? 0) / 1200)
+      let pm = raw * read(op.feedback_radians ?? 0)
+      for (const link of links) pm += signals[link.source] * read(link.index_radians)
+      raw = Math.sin(phase + pm)
+      phase = (phase + (tau * f) / rate) % tau
+      let level = read(op.level) * (floor + (1 - floor) * v.$touch ** (op.touch?.curve ?? 1))
+      if (key) {
+        const oct = Math.log2(v.$frequency / 440) + (69 - key.breakpoint_midi) / 12
+        level *= db(
+          Math.abs(oct) * (oct < 0 ? (key.low_db_per_octave ?? 0) : (key.high_db_per_octave ?? 0)),
+        )
+      }
+      signals[id] = raw * env.value(t) * level
+    }
+  })
+  return (t: number) => {
+    for (const op of bank) op(t)
+    let y = 0
+    for (const c of p.routing.carriers) y += signals[c.operator] * c.gain
+    return y
+  }
+}
+function spectral(p: Spec, v: Spec, read: Read, rate: number) {
+  const spec = p.spectrum
+  const tables = spec.frames?.map((id: string) => p.wavetables[id].partials) ?? [spec.partials]
+  let phase = 0
+  function sum(i: number, f: number) {
+    let y = 0
+    for (const h of tables[i]) {
+      const ratio = h.harmonic ?? h.ratio
+      if (f * ratio < 0.45 * rate)
+        y += read(h.level) * Math.sin(tau * (phase * ratio + (h.phase_cycles ?? 0)))
+    }
+    return y
+  }
+  return () => {
+    const f = v.$frequency * read(spec.tuning_ratio ?? 1)
+    const x = clamp(read(spec.position ?? 0)) * (tables.length - 1)
+    const i = Math.floor(x),
+      mix = x - i
+    const y = sum(i, f) * (1 - mix) + (mix ? mix * sum(i + 1, f) : 0)
+    phase += f / rate
+    return y * read(spec.gain ?? 1)
+  }
+}
+
+function body(spec: Spec, v: Spec, read: Read, rate: number) {
+  if (spec.kind === 'pluck') {
+    const memory = new Float32Array(rate)
+    let head = 0,
+      last = 0
+    return (input: number) => {
+      const f = v.$frequency * read(spec.tuning_ratio ?? 1)
+      const d = clamp(rate / f - read(spec.damping), 2, rate - 1)
+      const pos = (head + rate - d) % rate,
+        i = Math.floor(pos)
+      const y = memory[i] + (memory[(i + 1) % rate] - memory[i]) * (pos - i)
+      memory[head] =
+        input + (y + (last - y) * read(spec.damping)) * 10 ** (-3 / (f * read(spec.decay_seconds)))
+      last = y
+      head = (head + 1) % rate
+      return y * read(spec.gain ?? 0.5)
+    }
+  }
+  const modes = spec.modes.map((m: Spec) => {
+    let re = 0,
+      im = 0
+    return (x: number, f: number, scale: number) => {
+      const phase = (tau * f * m.ratio) / rate
+      if (phase >= Math.PI) return 0
+      const decay = 10 ** (-3 / (rate * m.decay_seconds * scale))
+      const cos = Math.cos(phase) * decay,
+        sin = Math.sin(phase) * decay
+      const next = re * cos - im * sin + x
+      im = re * sin + im * cos
+      re = next
+      return m.level * im
+    }
+  })
+  return (x: number) => {
+    let y = 0
+    const f = v.$frequency * read(spec.tuning_ratio ?? 1)
+    for (const m of modes) y += m(x, f, read(spec.decay_scale ?? 1))
+    return y * read(spec.gain ?? 0.5)
+  }
+}
+
+export function interpolate(data: Float32Array, position: number) {
+  const i = Math.floor(position)
+  return (data[i] ?? 0) * (1 - position + i) + (data[i + 1] ?? 0) * (position - i)
+}
+export function instrument(part: Part, a: Spec, v: Spec, read: Read, rate: number, channel: number) {
+  const p = part.patch
+  let render: (t: number) => number = () => 0
+  if (p.operators) render = operators(p, a, v, read, rate)
+  else if (p.spectrum) render = spectral(p, v, read, rate)
+  else if (p.nodes) render = graph(part, a, rate, v)
+  else if (p.excitation) {
+    const e = p.excitation,
+      process = body(p.resonator, v, read, rate)
+    const next = randomStream(part.seed, a.note_ids[0] + '/excitation'),
+      low = filter(rate, false)
+    let frame = 0
+    render = (t) => {
+      const x =
+        e.kind === 'impulse'
+          ? Number(frame++ === 0)
+          : e.kind === 'sample'
+            ? interpolate(part.media![e.sample][0], t * part.mediaRate!)
+            : t < read(e.seconds)
+              ? low(next() / 2147483648 - 1, read(e.cutoff_hz ?? 10000))
+              : 0
+      return process(x * read(e.level) * v.$touch ** (e.touch_curve ?? 1))
+    }
+  }
+  if (p.multisample || p.sample) {
+    const selection = part.track.sample_attacks?.find((x: Spec) => x.attack_id === a.id)
+    const data = part.media![selection?.sample ?? p.sample]
+    const loop = selection?.loop
+    const scale = part.mediaRate! / (rate * hz(selection?.root_midi ?? 69))
+    const samples = data[channel] ?? data[0]
+    const synth = render
+    let pos = 0
+    render = (t) => {
+      let x = interpolate(samples, pos)
+      if (loop && loop.crossfade_frames && pos >= loop.end_frame - loop.crossfade_frames) {
+        const fade = pos - loop.end_frame + loop.crossfade_frames
+        x += ((interpolate(samples, loop.start_frame + fade) - x) * fade) / loop.crossfade_frames
+      }
+      pos += v.$frequency * scale
+      if (loop && pos >= loop.end_frame) {
+        const start = loop.start_frame + loop.crossfade_frames
+        pos = start + ((pos - loop.end_frame) % (loop.end_frame - start))
+      }
+      return (
+        x *
+          read(p.sample_gain ?? 1) *
+          db(selection?.gain_db ?? 0) *
+          (p.multisample && data.length === 1 ? Math.SQRT1_2 : 1) +
+        synth(t) * read(p.hybrid_gain ?? 0)
+      )
+    }
+  }
+  for (const s of p.body_processors ?? []) {
+    const process = body(s, v, read, rate),
+      prev = render
+    render = (t) => {
+      const x = prev(t)
+      return x + (process(x) - x) * read(s.wet ?? 1)
+    }
+  }
+  for (const s of p.wave_processors ?? []) {
+    const process = filter(rate, s.kind === 'highpass'),
+      prev = render
+    render = (t) => {
+      const x = prev(t),
+        driven = x * read(s.drive ?? 1) + read(s.bias ?? 0)
+      const y =
+        s.kind === 'tanh'
+          ? Math.tanh(driven)
+          : s.kind === 'fold'
+            ? 1 - Math.abs(((((driven + 1) % 4) + 4) % 4) - 2)
+            : process(x, read(s.frequency), read(s.rq ?? 1))
+      return (x + (y - x) * read(s.wet ?? 1)) * read(s.gain ?? 1)
+    }
+  }
+  return render
+}

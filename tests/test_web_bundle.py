@@ -139,3 +139,9 @@ class WebTests(unittest.TestCase):
         assets.add_reference(self.root, source)
         with self.assertRaises(assets.ReferenceAudioError):
             export_web(project)
+
+    def test_web_cli_guards_before_launch(self):
+        args = ("--project", EXAMPLES / "techno", "render", "--backend", "web")
+        for extra in (("--native-id", "bad"), ("--solo", "track:kick"), ("--bars", "4-1")):
+            self.assertFalse(self.cli(*args, *extra, status=2)["ok"])
+        self.assertFalse(self.cli("compare", "--backends", "unknown", status=2)["ok"])

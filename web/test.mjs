@@ -87,3 +87,61 @@ test('quantization follows the playing tempo map at and between bar lines', () =
   assert.equal(quantize(b, 2.51, 'nextBeat'), 3.28125)
   assert.equal(quantize(b, 3, { seconds: 1 }), 3)
 })
+
+test('PM, feedback, resonators, plucks, wavetables and additive voices are finite and audible', () => {
+  for (const name of ['operator-palette-study', 'resonant-palette-study', 'waveform-palette-study']) {
+    const { parts, report } = plan(fixture(name))
+    assert.deepEqual(report, [])
+    for (const part of parts) {
+      const row = part.voices[0],
+        v = voice(part, row, 24000, {})
+      let peak = 0
+      for (let i = 0; i < 4800; i++)
+        peak = Math.max(peak, Math.abs(v.sample(row.attack.onset_seconds + i / 24000)))
+      assert.ok(peak > 0 && Number.isFinite(peak), part.patch.id)
+    }
+  }
+})
+
+test('sample loop, round-robin selection and release stay tied to the attack', () => {
+  const part = plan(fixture('performance-source15')).parts[0]
+  const row = part.voices[0],
+    a = row.attack
+  part.patch = {
+    family: 'multisample',
+    multisample: {},
+    envelope: { type: 'adsr', attack: 0.001, decay: 0.001, sustain: 1, release: 0.001 },
+  }
+  part.track.sample_attacks = [
+    {
+      attack_id: a.id,
+      sample: 'body',
+      release_sample: 'end',
+      release_gain_db: 0,
+      root_midi: 69,
+      loop: { start_frame: 1, end_frame: 4, crossfade_frames: 1 },
+    },
+  ]
+  part.media = { body: [new Float32Array([0, 0.2, 0.2, 0.2])], end: [new Float32Array(500).fill(-0.5)] }
+  part.mediaRate = 24000
+  const v = voice(part, row, 24000, {})
+  for (let i = 0; i < 256; i++) v.sample(a.onset_seconds + i / 24000)
+  assert.ok(v.sample(a.onset_seconds + 0.05) > 0)
+  assert.ok(v.sample(a.end_seconds + 0.002) < 0)
+})
+
+test('a held pitch changes inside the first control quantum', () => {
+  const part = plan(fixture('performance-source15')).parts[0]
+  part.patch = {
+    family: 'graph',
+    envelope: { type: 'adsr', attack: 0.00001, decay: 0.001, sustain: 1, release: 0.01 },
+    nodes: [{ op: 'multiply', id: 'pitch', a: '$frequency', b: 1 }],
+    output: 'pitch',
+  }
+  const row = part.voices[0]
+  row.attack.pitch_segments = [{ seconds: 1, target_midi: 74 }]
+  const v = voice(part, row, 48000, {})
+  const at = row.attack.onset_seconds
+  v.sample(at)
+  assert.ok(v.sample(at + 1 / 48000) < v.sample(at + 2 / 48000))
+})
