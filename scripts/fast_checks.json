@@ -1,6 +1,7 @@
 {
   "suites": [
     "test_source",
+    "test_web_bundle",
     "test_assets",
     "test_listeners",
     "test_schemas",

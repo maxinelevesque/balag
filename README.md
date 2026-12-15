@@ -17,6 +17,7 @@ balag docs --json
 
 ## Workflows
 
+- **Export a portable score.** Try the experimental [Web Audio bundle](web/README.md).
 - **Write and revise.** Start with [task recipes](docs/AGENT_ROLES.md),
   [authoring and formatting](docs/AUTHORING.md) and
   [bounded context](docs/CONTEXT_FORMAT.md).
