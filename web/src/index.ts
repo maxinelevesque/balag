@@ -1,3 +1,5 @@
+import { space } from './spatial.js'
+import type { BalagWebAPI } from './contracts.js'
 import { decode } from './assets.js'
 import type { AssetResolver } from './contracts.js'
 import type { Bundle, Options } from './contracts.js'
@@ -22,14 +24,15 @@ export async function create(
   const ctx = options.context
   await prepare(ctx)
   return {
+    ...space(ctx, options.quality),
     async load(bundle: Bundle, { assets }: { assets?: AssetResolver } = {}) {
       const { parts, report } = plan(bundle, options)
-      await decode(ctx, bundle, parts, assets)
+      const irs = await decode(ctx, bundle, parts, assets)
       return {
         capabilities: report,
         play(settings: PlayOptions = {}) {
           if (report.some((r) => r.action === 'blocked')) throw Error(JSON.stringify(report))
-          return perform(ctx, options.destination ?? ctx.destination, bundle, parts, settings)
+          return perform(ctx, options.destination ?? ctx.destination, bundle, parts, settings, irs)
         },
       }
     },
@@ -50,12 +53,13 @@ export async function renderOffline(
     : []
   if (frames * (1 + names.length) > 32000000)
     throw Error('Offline output exceeds 32 million stereo frames')
+  let irs: Map<string, AudioBuffer>
   async function render(stem?: string) {
     const ctx = new OfflineAudioContext(2, frames, rate)
     await prepare(ctx)
-    if (!stem) await decode(ctx, bundle, parts, options.assets)
+    if (!stem) irs = await decode(ctx, bundle, parts, options.assets)
     const run = schedule(
-      { ctx, bundle, start: 0, from: 0, until, end: until },
+      { ctx, bundle, start: 0, from: 0, until, end: until, irs: irs! },
       parts,
       ctx.destination,
       stem,
@@ -74,4 +78,4 @@ export async function renderOffline(
   for (const name of names) stems[name] = await render(name)
   return { mix, stems, capabilities: report }
 }
-export const BalagWeb = { create, capabilities, renderOffline }
+export const BalagWeb = { create, capabilities, renderOffline } satisfies BalagWebAPI

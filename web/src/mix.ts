@@ -11,6 +11,7 @@ export interface Window {
   end: number
   detectors?: Map<string, AudioNode>
   effects?: AudioWorkletNode[]
+  irs?: Map<string, AudioBuffer>
 }
 export function gain(ctx: BaseAudioContext, value = 1) {
   const node = ctx.createGain()
@@ -36,13 +37,30 @@ export function automate(
     else param.linearRampToValueAtTime(convert(value), time)
   }
 }
-const depthOps = ['compressor', 'reverb', 'diffuser', 'chorus', 'stereo_motion']
-export const effectOps = [...depthOps, 'lowpass', 'highpass', 'delay', 'saturate']
+const depthOps = ['tape_echo', 'compressor', 'reverb', 'diffuser', 'chorus', 'stereo_motion']
+export const effectOps = ['convolve_ir', ...depthOps, 'lowpass', 'highpass', 'delay', 'saturate']
 export function inserts(w: Window, source: AudioNode, effects: readonly Spec[] = []) {
   const { ctx, bundle: b } = w
   for (const e of effects) {
     const auto = e.automation ?? {}
-    if (depthOps.includes(e.op)) {
+    if (e.op === 'convolve_ir') {
+      const ir = w.irs?.get(e.ir_id)
+      if (!ir) throw Error('Missing impulse response ' + e.ir_id)
+      const convolver = ctx.createConvolver(),
+        dry = gain(ctx),
+        wet = gain(ctx),
+        level = gain(ctx),
+        out = gain(ctx)
+      convolver.normalize = false
+      convolver.buffer = ir
+      automate(w, dry.gain, e.wet, auto.wet, (x) => 1 - x)
+      automate(w, wet.gain, e.wet, auto.wet)
+      automate(w, level.gain, e.ir_gain_db, auto.ir_gain_db, db)
+      automate(w, out.gain, e.output_gain_db, auto.output_gain_db, db)
+      source.connect(dry).connect(out)
+      source.connect(convolver).connect(level).connect(wet).connect(out)
+      source = out
+    } else if (depthOps.includes(e.op)) {
       const node = new AudioWorkletNode(ctx, 'balag-effect-v1', {
         channelCount: 2,
         channelCountMode: 'explicit',

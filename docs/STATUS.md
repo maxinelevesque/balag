@@ -16,9 +16,10 @@
 
 ## Experimental or limited
 
-- [Web Audio M3](../web/README.md) adds live and offline graph playback.
+- [Web Audio M4](../web/README.md) adds live and offline graph playback.
   Adaptive controls, rich voices and browser WAV comparison are available.
-  Spatial playback is next. Audio parity remains a measured target.
+  Spatial and texture previews include a [device audition](../web/HANDOFF.md).
+  Physical iOS playback, game integration and broad audio parity remain unverified.
 - Distributed rendering requires your own Modal account; a self-host backend
   arrives with 1.0.
 - Atmos delivery needs AWS; there is no local Atmos encoder. Height and object

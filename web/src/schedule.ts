@@ -25,7 +25,7 @@ export function schedule(w: Window, parts: Part[], destination: AudioNode, stem?
     const node = new AudioWorkletNode(ctx, 'balag-track-v1', {
       numberOfInputs: 0,
       numberOfOutputs: 1,
-      outputChannelCount: [part.patch.multisample ? 2 : 1],
+      outputChannelCount: [part.patch.multisample ? 2 : (part.patch.granular?.output_channels ?? 1)],
       processorOptions: { start, from: w.from, until: w.until, end, part },
     })
     processors.push(node)

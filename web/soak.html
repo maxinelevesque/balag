@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>balag · Device audition</title>
+<style>
+  body {color:#f4eddc;background:#171d20;max-width:36rem;margin:10vh auto;padding:0 6vw;font:1.1rem/1.55 system-ui}
+  h1 {font:2.6rem Georgia;margin:.4em 0}
+  small,output {color:#9dd6c8}
+  button {font:inherit;font-weight:600;border:0;border-radius:.5rem;background:#9dd6c8;color:#132c30;padding:.7rem 1rem;margin:.4rem .5rem .4rem 0}
+  button:disabled {opacity:.4}
+  output {display:block;white-space:pre-wrap;font:1rem/1.6 monospace;margin-top:1.5rem}
+</style>
+<main>
+<small>BALAG &nbsp; / &nbsp; WEB AUDIO PREVIEW</small>
+<h1>Passing Current</h1>
+<p>Ten minutes of adaptive playback. Start at low volume. Listen for breaks, clicks or rough motion as the lead moves and sections change. Keep this tab in front.</p>
+<button id="start">Start audition</button><button id="stop" disabled>Stop</button>
+<output id="status">Ready</output>
+<p>The counter tracks context time and interruptions. It cannot detect every audible dropout.</p>
+</main>
+<script type="module" src="soak.mjs"></script>
+</html>

@@ -1,3 +1,5 @@
+import { route } from './spatial.js'
+import type { Emitter } from './contracts.js'
 import type { At, Bundle, Performance, PlayOptions } from './contracts.js'
 import { secondsAt, beatAt } from './clock.js'
 import { db, type Part } from './dsp.js'
@@ -21,6 +23,7 @@ type Segment = {
   finish: number
   end: number
   run: ReturnType<typeof schedule>
+  bindings: Map<string, { disconnect(): void }>
   fade: GainNode
 }
 type Handler = Parameters<Performance['on']>[1]
@@ -38,6 +41,7 @@ export function perform(
   b: Bundle,
   parts: Part[],
   settings: PlayOptions,
+  irs: Map<string, AudioBuffer>,
 ): Performance {
   const offline = 'startRendering' in ctx
   const horizon = offline ? ctx.length / ctx.sampleRate : Infinity
@@ -66,6 +70,25 @@ export function perform(
   volume.connect(duck).connect(destination)
   const handlers = new Map<string, Set<Handler>>()
   const segments: Segment[] = []
+  const emitters = new Map<string, Emitter>()
+  function bind(s: Segment, key: string, em: Emitter | null) {
+    const source = s.run.routes.get(key)
+    if (!source) throw Error('Unknown spatial route ' + key)
+    const old = s.bindings.get(key)
+    const next = em ? route(em, source, s.run.master) : null
+    if (old) old.disconnect()
+    else source.disconnect(s.run.master)
+    if (next) s.bindings.set(key, next)
+    else {
+      source.connect(s.run.master)
+      s.bindings.delete(key)
+    }
+  }
+  function routeAll(key: string, em: Emitter | null) {
+    for (const s of segments) bind(s, key, em)
+    if (em) emitters.set(key, em)
+    else emitters.delete(key)
+  }
   const changes = new Map<string, Command[]>()
   let next = begin,
     from = initial,
@@ -123,8 +146,9 @@ export function perform(
       const fade = gain(ctx)
       fade.connect(volume)
       if (fadeIn > 0) fade.gain.setValueAtTime(0, start).linearRampToValueAtTime(1, start + fadeIn)
-      const run = schedule({ ctx, bundle: b, start, from, until, end }, parts, fade)
-      const segment = { start, from, until, end, finish, fade, run }
+      const run = schedule({ ctx, bundle: b, start, from, until, end, irs }, parts, fade)
+      const segment: Segment = { start, from, until, end, finish, fade, run, bindings: new Map() }
+      for (const [key, em] of emitters) bind(segment, key, em)
       for (const list of changes.values()) for (const c of list) apply(segment, c)
       segments.push(segment)
       next = loop ? finish : Infinity
@@ -161,6 +185,7 @@ export function perform(
     for (let i = segments.length - 1; i >= 0; i--)
       if (segments[i].end <= now || now >= stopTime) {
         const [s] = segments.splice(i, 1)
+        for (const c of s.bindings.values()) c.disconnect()
         s.fade.disconnect()
         for (const node of s.run.processors) node.port.close()
       }
@@ -223,11 +248,11 @@ export function perform(
       list.add(fn)
       return () => list.delete(fn)
     },
-    routeTrack() {
-      throw Error('Spatial routing unavailable')
+    routeTrack(id, em) {
+      routeAll('track:' + id, em)
     },
-    routeBus() {
-      throw Error('Spatial routing unavailable')
+    routeBus(id, em) {
+      routeAll('bus:' + id, em)
     },
   }
 }

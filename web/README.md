@@ -2,7 +2,8 @@
 
 [Proposal #1](https://github.com/maxinelevesque/balag/issues/1) starts with a portable
 score. M0 provides the exporter, schema, host types, clock and random stream.
-The development package now includes M1 graph playback through AudioWorklet.
+The development package now includes live and offline AudioWorklet playback.
+Start with the [cross-host integration example](HANDOFF.md).
 
 ## Export
 
@@ -101,8 +102,8 @@ for a unit draw. The [test vector](test.mjs) fixes the byte and rotation order.
 ## Contract B · host surface
 
 `BalagWebAPI` in [contracts.ts](src/contracts.ts) defines the proposed
-`BalagWeb` object. The implementation and integration with the game remain
-open. The host owns the context, user-gesture resume, destination, asset
+`BalagWeb` object. The implementation is checked against these types. Integration with the game
+remains open. The host owns the context, user-gesture resume, destination, asset
 resolution and game metadata. Absolute seconds use the context clock.
 Quantization uses the playing cue's tempo and meter. When starting a cue
 without a running transport, use its own origin at context time zero.
@@ -124,13 +125,9 @@ npm test
 Regenerate fixtures deliberately with `uv run python web/goldens.py` from the
 repository root. Review score changes separately from DSP changes.
 
-The first playback review covers an offline and live graph cue with capability
-reporting. Test the same scheduler against the performed clock and compare
-rendered stems before claiming Tier 1. Later PRs add adaptive transitions,
-rich families and comparative rendering, then spatial playback and device
-soak testing. Keep PM approximations, trigger-based ducking and browser HRTF
-explicitly labeled. Each needs its own evidence. A browser profile cannot
-establish glitch-free playback on physical iOS hardware.
+The existing CI exercises Chrome, a real scsynth comparison, and a standalone
+adaptive host. A browser profile cannot establish glitch-free playback on
+physical iOS hardware.
 
 ## M1 playback preview
 
@@ -148,7 +145,9 @@ const {mix, stems} = await BalagWeb.renderOffline(bundle, {stems:true})
 ```
 
 The worklet reads sorted attacks directly on the audio clock. It creates
-voices as their frames arrive. Graph controls update every 32 samples.
+voices as their frames arrive. Continuous controls update every 32 samples. Glides are audio-rate.
+Performed gain updates follow 64-frame reference block timing with the
+50 ms NRT preroll accounted for. Score addresses and onset times stay intact.
 Mix automation runs on AudioParams. Ramped delay times use a 1/16-quarter
 grid. The web saw, noise, random modulation, filtering and envelope timing
 are independent implementations. Expect differences from scsynth.
@@ -167,7 +166,7 @@ of overlap for ringing voices and effects. Offline contexts schedule up to
 Track and send gains are dB trims on the authored mix. Macro values use the
 declared parameter range. Queued sections replace the loop range when looping,
 or play once otherwise. Stop and transitions use the current performance clock.
-Keep the context open until the end callback. Spatial routes arrive in M4.
+Keep the context open until the end callback. See M4 for spatial routes.
 
 The browser test exercises a standalone game-style host with loop, section
 transition, trim, send, fade and live completion. Actual game integration
@@ -206,3 +205,37 @@ or too-short comparison is inconclusive and fails. Each mix and active
 stem must pass. The CLI returns the measured pass flag even on a mismatch.
 CI requires a complete report, independently of whether parity was achieved.
 First-onset alignment does not establish every later transient's timing.
+
+## M4 spatial and texture preview
+
+See [the game host handoff](HANDOFF.md) for the live integration example,
+exact files to transfer and [ten-minute device audition](soak.html).
+The package includes seeded stereo Hann grains, feedback tape with wow,
+flutter and damping, and unnormalized owned-IR convolution. The browser
+resamples decoded assets. It does not implement Python's causal sinc
+conversion. Treat convolution and grain playback as previews.
+
+Use `engine.listener.setPose` with Web Audio camera axes. A moving
+`engine.spatial.emitter` accepts metres, orientation, cone and inverse
+distance. Call `perf.routeTrack` or `perf.routeBus` with an emitter or null.
+Only the direct route moves. Existing sends remain intact. Release routes
+before disposing an emitter. Live pose updates are smoothed over 15 ms and
+limited to 60 Hz. Low uses equal-power panning. Medium and auto allocate up
+to four HRTF panners per engine, high up to twelve. Overlapping iterations
+are counted separately and excess panners use equal power.
+
+```js
+const start = context.currentTime + 0.15
+const points = engine.spatial.importScene(scene, bundle, 'head-turn', start)
+const perf = cue.play({at:{seconds:start}})
+for (const [id, point] of points) perf.routeTrack(id, point)
+```
+
+Import accepts matching 48 kHz balag job-track scenes. It converts camera and
+source coordinates, schedules linear trajectories, and splits stereo pairs
+at half gain with oriented width. Mix projections require a separate routing
+policy and are refused. The browser uses its own HRTF. A shoebox preview
+adds a static six-reflection convolver at the initial geometry. Trajectories
+use absolute context time and run once. Head tracking comes from the host.
+Physical iOS load, discontinuities and actual game compatibility need device
+feedback. Browser CI cannot qualify them.
