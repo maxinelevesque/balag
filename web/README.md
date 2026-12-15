@@ -1,0 +1,133 @@
+# Web Audio performance contract
+
+[Proposal #1](https://github.com/maxinelevesque/balag/issues/1) starts with a portable
+score. M0 provides the exporter, schema, host types, clock and random stream.
+This package is private during development. It cannot play or render audio yet.
+
+## Export
+
+From the repository root, with balag installed, try a four-bar tempo ramp.
+
+```sh
+balag --project examples/performance-source15 export web --json > cue.balagweb.json
+balag schema web-bundle --json > bundle.schema.json
+```
+
+Check the exit status before using redirected JSON. Errors also produce JSON.
+The schema covers the bundle structure. The Python loader validates the original
+versioned patches, lanes, effects, references and musical constraints. The
+browser must check references, ordering, resource bounds and supported operations
+before scheduling untrusted data. Passing schema validation alone gives no
+playback guarantee.
+
+For media, run from the directory where the bundle will live.
+
+```sh
+balag --project song export web --asset-dir assets --json > song.balagweb.json
+```
+
+The optional copy creates a new sibling directory named `assets` on Linux.
+Existing directories are refused. Without a copy the host supplies the files.
+Each bound sample ID maps to its SHA-256 and relative URL `assets/<sha256>`.
+Resolve against the bundle URL and verify the bytes before decoding. Only
+promoted media passes the existing asset checks. Paths and private provenance
+stay local. Export verifies content, not browser codec support or rights.
+
+`--score-only` marks all sample IDs `unbound` for inspection. Playback must
+report these before scheduling. Four example projects reference unpublished
+sample material. Their golden files use this mode, as do the other fixtures for
+consistency. Existing source checks still apply, including v23 IR binding at
+score time.
+
+## Contract A · balag-web-bundle 1.0.0
+
+Use [the TypeScript definitions](src/contracts.ts) and [example bundles](golden/)
+alongside the Draft 2020-12 schema. All top-level fields are required. Empty
+collections are explicit. Changes to field meaning require a major version.
+
+- `schema_version` selects the source semantics (1–23). `content_hash` equals
+  the score's `project_hash`. It excludes sidecars and media bytes. Key a cache
+  of whole bundles by the complete file and include media hashes for playback.
+- `project` carries meter, tempo, length, seed, rate and master gain controls.
+  `time.bar_start_q` includes the exclusive end. The first entry is bar 1.
+  Each knot carries exact quarters, seconds per quarter and accumulated seconds.
+  Between knots integrate a linear rate using [secondsAt](src/clock.ts).
+  Hold the final rate for tails. Quarter pairs are signed safe integers with
+  positive denominators. Export refuses out-of-range timing instead of rounding.
+- `events` preserves score order and every original field. Compare by projecting
+  each row onto the keys from the corresponding score row. `at_q` and
+  `duration_q` are written quarters. Add `timing_offset_q` once to obtain
+  performed onset. `gate` is the performed duration in quarters. `frequency_hz`
+  equals score frequency and absent touch defaults to 1. Event amplitude
+  includes track, region and onset gain. Never apply those gains twice.
+  Retained seconds and beat fields are score witnesses.
+- From v15, schedule `tracks[].voices` in preference to separate attacks per
+  event. Each voice has an attack with note IDs, updates, and pitch segments.
+  Connected v21 voices include node stops and reasons. Use these resolved
+  seconds for steals, pedal and glide decisions, which can fall between beat
+  boundaries. A masked note still belongs in the score. Multisample tracks
+  include full-track zone and round-robin choices in `sample_attacks`.
+- `instruments` is keyed by patch ID. Descriptors include expanded amplitude,
+  modulator and operator envelopes and resolved operator routing. Dynamic graph
+  links and parameter references remain live. Hybrid multisamples retain both
+  engines. Check the complete descriptor, including v17–20 circuit operations,
+  v18 ladder processors, v20 variation and v22 mechanical banks. An unsupported
+  patch needs an explicit fallback or a reported mute, even in a graph family.
+- `tracks`, `buses` and `master_effects` preserve authored order and native
+  automation coordinates. A bar coordinate b maps to (b − 1) × beats_per_bar
+  quarters. Track and bus IDs have separate namespaces. An unsupported shared
+  processor must block or explicitly degrade the affected route.
+- `sections` uses validated context.json section IDs from `assemble_sections`.
+  Otherwise composition.json form or sections supplies names and inclusive
+  one-based bars. Missing legacy IDs become section-1, section-2 and so on.
+  Use explicit stable IDs for game bindings. Rules and game variables belong
+  in the host manifest. The contract grants no rights to demo music.
+
+### Determinism
+
+Humanization and note selection come from Python. Sample-and-hold and
+random-linear modulation currently use a synthesis-time counter hash in
+scsynth. Keep their seeds and clock policies and report the difference until
+tested. Do not claim identical modulation from the following stream.
+
+For new web noise and grain scatter use [PCG32](src/random.ts). Initialize
+state with FNV-1a 64 of UTF-8 decimal project seed, slash, stable event ID,
+slash, and node or grain-source ID. Use the standard FNV offset
+14695981039346656037 and prime 1099511628211. For each draw apply XSH-RR to
+the old state, then advance modulo 2⁶⁴ with multiplier 6364136223846793005
+and increment 1442695040888963407. No warmup. Divide unsigned output by 2³²
+for a unit draw. The [test vector](test.mjs) fixes the byte and rotation order.
+
+## Contract B · host surface
+
+`BalagWebAPI` in [contracts.ts](src/contracts.ts) defines the proposed
+`BalagWeb` object. The implementation and integration with the game remain
+open. The host owns the context, user-gesture resume, destination, asset
+resolution and game metadata. Absolute seconds use the context clock.
+Quantization uses the playing cue's tempo and meter. When starting a cue
+without a running transport, use its own origin at context time zero.
+Ramps and fades count quarter notes. Gain controls are in dB. Loop ranges
+include both bars. Restart automation at the boundary and let released
+voices ring. A zero crossfade switches immediately at the quantized time.
+Use camera coordinates for the API and convert imported balag metres
+(x, y, z) to (−y, z, −x) once. Route null restores ordinary routing.
+
+## Review and verification
+
+```sh
+uv run python scripts/dev.py check --suite test_web_bundle
+cd web
+npm ci --ignore-scripts
+npm test
+```
+
+Regenerate fixtures deliberately with `uv run python web/goldens.py` from the
+repository root. Review score changes separately from DSP changes.
+
+The next review is an audible offline and live graph cue with capability
+reporting. Test the same scheduler against the performed clock and compare
+rendered stems before claiming Tier 1. Later PRs add adaptive transitions,
+rich families and comparative rendering, then spatial playback and device
+soak testing. Keep PM approximations, trigger-based ducking and browser HRTF
+explicitly labeled. Each needs its own evidence. A browser profile cannot
+establish glitch-free playback on physical iOS hardware.
