@@ -288,7 +288,12 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
       hz(selected.root_midi)
     : 1
   const relGain = rel ? db(selected.release_gain_db) * (release.length === 1 ? Math.SQRT1_2 : 1) : 0
-  let tick = 0
+  // Interpolate stepped gains over the source control quantum. A held note
+  // can change touch while its oscillator is far from a zero crossing.
+  let tick = 0,
+    level = gain,
+    step = 0,
+    remaining = 0
   return {
     end: Math.min(
       row.stop_seconds ?? Infinity,
@@ -296,7 +301,16 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
     ),
     sample(seconds: number) {
       const t = seconds - a.onset_seconds
-      if ((tick++ & 31) === 0) controls(t)
+      if ((tick++ & 31) === 0) {
+        const previous = gain
+        controls(t)
+        if (previous !== gain) {
+          remaining = 64 / factor
+          step = (gain - level) / remaining
+        }
+      }
+      const amplitude = level
+      if (remaining > 0) level = --remaining === 0 ? gain : level + step
       let sum = 0
       for (let j = 0; j < factor; j++) {
         const time = t + j / (rate * factor)
@@ -304,7 +318,7 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel
         sum += render(time)
       }
       return (
-        (gain * env.value(t) * sum) / factor +
+        (amplitude * env.value(t) * sum) / factor +
         (rel && t >= gate ? update.amplitude * relGain * interpolate(rel, (t - gate) * relRate) : 0)
       )
     },
