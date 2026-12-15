@@ -1,7 +1,8 @@
 import type { Bundle, Options } from './contracts.js'
 import { plan } from './plan.js'
-import { automate, gain, inserts, type Window } from './mix.js'
-import { db, type Part, type Spec } from './dsp.js'
+import { schedule } from './schedule.js'
+import { perform } from './transport.js'
+import type { PlayOptions } from './contracts.js'
 export type * from './contracts.js'
 export const capabilities = (bundle: Bundle, options?: Options) => plan(bundle, options).report
 
@@ -13,53 +14,6 @@ async function prepare(ctx: BaseAudioContext) {
   await registered.get(ctx)
 }
 
-export function schedule(w: Window, parts: Part[], destination: AudioNode, stem?: string) {
-  const { ctx, bundle: b, start, end } = w
-  const master = gain(ctx),
-    volume = gain(ctx),
-    output = gain(ctx)
-  const processors: AudioWorkletNode[] = []
-  const buses = new Map<string, GainNode>()
-  for (const bus of b.buses as readonly Spec[]) {
-    const input = gain(ctx),
-      level = gain(ctx)
-    buses.set(bus.id, input)
-    automate(w, level.gain, bus.gain_db ?? 0, bus.return_automation, db)
-    inserts(w, input, bus.effects).connect(level)
-    if (!stem || stem === 'bus:' + bus.id) level.connect(master)
-  }
-  for (const part of parts) {
-    const t = part.track
-    const node = new AudioWorkletNode(ctx, 'balag-track-v1', {
-      numberOfInputs: 0,
-      numberOfOutputs: 1,
-      outputChannelCount: [1],
-      processorOptions: { start, from: w.from, until: w.until, end, part },
-    })
-    processors.push(node)
-    const pan = ctx.createStereoPanner()
-    pan.pan.value = t.pan
-    const strip = inserts(w, node, t.effects).connect(pan)
-    if (!stem || stem === 'track:' + t.id) strip.connect(master)
-    for (const id of Object.keys(t.sends ?? {})) {
-      const send = gain(ctx)
-      automate(w, send.gain, t.sends[id], t.send_automation?.[id], db)
-      strip.connect(send).connect(buses.get(id)!)
-    }
-  }
-  if (stem) master.connect(volume)
-  else {
-    inserts(w, master, b.master_effects).connect(volume)
-    automate(w, volume.gain, b.project.master_gain_db, b.project.master_gain_automation, db)
-  }
-  volume.connect(output).connect(destination)
-  output.gain.setValueAtTime(0, end)
-  function stop(at = ctx.currentTime) {
-    output.gain.cancelScheduledValues(at).setValueAtTime(0, at)
-    for (const node of processors) node.port.postMessage({ stop: at })
-  }
-  return { stop, processors, output }
-}
 export async function create(
   options: Options & { context: AudioContext | OfflineAudioContext; destination?: AudioNode },
 ) {
@@ -70,15 +24,9 @@ export async function create(
       const { parts, report } = plan(bundle, options)
       return {
         capabilities: report,
-        play() {
+        play(settings: PlayOptions = {}) {
           if (report.some((r) => r.action === 'blocked')) throw Error(JSON.stringify(report))
-          const start = ctx.currentTime,
-            until = bundle.time.knots.at(-1)!.seconds
-          return schedule(
-            { ctx, bundle, start, from: 0, until, end: start + until },
-            parts,
-            options.destination ?? ctx.destination,
-          )
+          return perform(ctx, options.destination ?? ctx.destination, bundle, parts, settings)
         },
       }
     },
