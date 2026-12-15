@@ -1,4 +1,6 @@
 // Chromium is run on CI or a render host, never required by the source checks.
+import { createServer } from 'node:http'
+import { once } from 'node:events'
 import { chromium } from 'playwright-core'
 import { readFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
@@ -8,22 +10,31 @@ export async function withPage(run) {
     channel: process.env.BALAG_CHROME_CHANNEL ?? 'chrome',
     args: ['--autoplay-policy=no-user-gesture-required'],
   })
+  const server = createServer(async (req, res) => {
+    const path = req.url
+    if (path === '/') {
+      res.setHeader('content-type', 'text/html')
+      res.end('<!doctype html>')
+      return
+    }
+    if (/^\/dist\/[a-z0-9_-]+\.js$/.test(path)) {
+      try {
+        const content = await readFile(new URL('.' + path, import.meta.url))
+        res.setHeader('content-type', 'text/javascript')
+        res.end(content)
+        return
+      } catch {}
+    }
+    res.writeHead(404).end()
+  })
   try {
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
     const page = await browser.newPage()
-    await page.route('**/*', async (route) => {
-      const url = new URL(route.request().url())
-      if (url.origin !== 'https://balag.invalid') return route.abort()
-      if (url.pathname === '/')
-        return route.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
-      if (!/^\/dist\/[a-z0-9_-]+\.js$/.test(url.pathname)) return route.abort()
-      return route.fulfill({
-        contentType: 'text/javascript',
-        body: await readFile(new URL('.' + url.pathname, import.meta.url)),
-      })
-    })
-    await page.goto('https://balag.invalid/')
+    await page.goto('http://127.0.0.1:' + server.address().port + '/')
     return await run(page)
   } finally {
+    server.close()
     await browser.close()
   }
 }
