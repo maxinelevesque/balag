@@ -314,3 +314,16 @@ test('the saw retains its upper partials and omits harmonics above Nyquist', () 
   assert.ok(Math.abs(dc / 4000) < 1e-5)
   assert.ok(Math.abs(third / 4000 - 1 / 16) < 0.0001)
 })
+
+test('saw bass notes start centered before the leaky integrator settles', () => {
+  const part = plan(fixture('techno')).parts.find((part) => part.track.id === 'bass')
+  const attack = part.voices[0].attack
+  part.patch.output = 'osc'
+  for (const frequency of [50, 100, 200]) {
+    const sample = instrument(part, attack, { $frequency: frequency }, Number, 48000, 0)
+    const period = 48000 / frequency
+    let sum = 0
+    for (let i = 0; i < period; i++) sum += sample(i / 48000)
+    assert.ok(Math.abs(sum / period) < 0.06, frequency + ' Hz, first-cycle mean ' + sum / period)
+  }
+})

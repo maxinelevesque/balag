@@ -96,8 +96,10 @@ export interface Part {
 export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   const read = (x: any) => (typeof x === 'number' ? x : values[x])
   const nodes = p.patch.nodes.map((n: Spec) => {
-    let phase = 0,
-      saw = 0
+    let phase = 0
+    // The unit impulse at phase zero crosses the full saw discontinuity.
+    // Start at its lower edge so each attack avoids a half-scale DC transient.
+    let saw = -0.5
     const process = filter(rate, n.op === 'highpass')
     const random = n.op === 'noise' ? randomStream(p.seed, a.note_ids[0] + '/' + n.id) : null
     return (t: number) => {
