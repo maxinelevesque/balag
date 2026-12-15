@@ -152,7 +152,7 @@ voices as their frames arrive. Graph controls update every 32 samples.
 Mix automation runs on AudioParams. Ramped delay times use a 1/16-quarter
 grid. The web saw, noise, random modulation, filtering and envelope timing
 are independent implementations. Expect differences from scsynth.
-Stems are processed tracks before sends and whole bus returns, before master
+Stems are processed tracks before sends and whole bus returns, after master gain and before master
 processing. Offline output is bounded to 32 million stereo frames total.
 Use trusted compiler output. Structural and timing checks do not sandbox
 arbitrary DSP graphs. Run `npm run browser` on a Chrome render host after build.
@@ -172,3 +172,37 @@ Keep the context open until the end callback. Spatial routes arrive in M4.
 The browser test exercises a standalone game-style host with loop, section
 transition, trim, send, fade and live completion. Actual game integration
 requires testing against the consumer and its manifest.
+
+## M3 browser render and comparison
+
+On a render host with Node 22+, Chrome and the Python environment, build
+`web/` as above. A wheel installation also needs `BALAG_WEB_DIR` set to
+the absolute path of that trusted web checkout. No browser is installed by
+the Python package. From the repository root run
+
+```sh
+balag --project examples/performance-source15 render --backend web --stems --output preview.wav --json
+balag --project examples/performance-source15 compare --backends python,web --json
+```
+
+Both paths schedule from zero before any bar crop. The web command returns
+float WAV paths in mix, stems and bus_stems. It refreshes every time and
+refuses muted or blocked parts. Each browser render starts an ephemeral
+loopback module server and closes it on completion. The host verifies
+asset SHA-256 before decoding. Own the rights to all supplied material.
+
+The worklet now includes phase modulation with previous-sample feedback,
+modal and plucked resonators, additive and interpolated harmonic frames,
+sample loops and release selection, wave shaping, sidechain dynamics,
+chorus, allpass diffusion, motion and four-line feedback reverb. Oversampling
+averages subframes. Browser decoding, interpolation, noise, antialiasing and
+processor responses are previews. Native circuit and mechanical models
+remain unsupported.
+
+Comparison measures absolute integrated LUFS difference (≤1 LU), octave
+power differences (≤2 dB, Welch estimate), first 1%-of-peak crossing
+(≤2 ms) and correlation of 10 ms stereo RMS envelopes (≥0.9). A silent
+or too-short comparison is inconclusive and fails. Each mix and active
+stem must pass. The CLI returns the measured pass flag even on a mismatch.
+CI requires a complete report, independently of whether parity was achieved.
+First-onset alignment does not establish every later transient's timing.

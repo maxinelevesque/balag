@@ -77,3 +77,11 @@ jobs:
           $B --project song render --bars 1-4 --output first.wav --json > first.json
           $B --project song analyze --manifest first.json --json
           test -s first.wav
+      - name: Web WAV and backend comparison on a short graph study
+        run: |
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web run build
+          uv run --no-dev balag --project examples/performance-source15 render --backend web --stems --bars 2-3 --output "$RUNNER_TEMP/web.wav" --json
+          test -s "$RUNNER_TEMP/web.wav"
+          uv run --no-dev balag --project examples/performance-source15 compare --backends python,web --json | tee "$RUNNER_TEMP/parity.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert "mix" in r["results"] and "stems/lead" in r["results"] and type(r["pass"]) is bool' "$RUNNER_TEMP/parity.json"

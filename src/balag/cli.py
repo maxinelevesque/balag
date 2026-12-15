@@ -432,6 +432,10 @@ def parser():
     init = common(commands.add_parser("init", help="Start a project from the bundled study"))
     init.add_argument("directory", nargs="?", default=".")
     r = common(commands.add_parser("render", help="Render a stereo mix and optional stems"))
+    r.add_argument("--backend", choices=("python", "web"), default="python")
+    compare = common(commands.add_parser("compare", help="Measure Python and web mix and stem parity"))
+    compare.add_argument("--backends", choices=("python,web",), required=True)
+    compare.add_argument("--bars")
     r.add_argument("--stems", action="store_true")
     r.add_argument("--solo")
     r.add_argument("--bars")
@@ -1765,6 +1769,14 @@ def dispatch(args):
         return export_web(project, score_only=args.score_only, asset_dir=args.asset_dir)
     if args.command == "score":
         return project.score()
+    if args.command == "compare":
+        from .web_render import compare_web
+        return compare_web(project, args.bars)
+    if args.command == "render" and args.backend == "web":
+        if args.solo or args.native_bundle or args.native_id or args.gain_backend or args.progress:
+            raise BalagError("Web rendering supports --bars, --output and --stems. It always refreshes.")
+        from .web_render import render_web
+        return render_web(project, stems=args.stems, bars=args.bars, output=args.output)
     if args.command == "render":
         from contextlib import nullcontext
         from .progress import observe

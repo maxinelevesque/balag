@@ -1,3 +1,4 @@
+import { instrument, interpolate } from './families.js'
 import { beatAt } from './clock.js'
 import type { Time } from './contracts.js'
 import { randomStream } from './random.js'
@@ -86,6 +87,8 @@ export interface Part {
   meter: number
   seed: number
   voices: Spec[]
+  media?: Record<string, Float32Array[]>
+  mediaRate?: number
 }
 export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   const read = (x: any) => (typeof x === 'number' ? x : values[x])
@@ -136,7 +139,7 @@ export function graph(p: Part, a: Spec, rate: number, values: Spec) {
   }
 }
 
-export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
+export function voice(part: Part, row: Spec, rate: number, macros: Spec, channel = 0) {
   const { patch, track, time, meter } = part
   const a = row.attack,
     gate = a.end_seconds - a.onset_seconds
@@ -258,6 +261,7 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
     for (const k of params)
       values['$param:' + k] = clamp(targets[k], patch.parameters[k].min, patch.parameters[k].max)
     values.$frequency = f * 2 ** (clamp(targets.$pitch_semitones, -48, 48) / 12)
+    values.$touch = update.touch
     gain = update.amplitude * clamp(targets.$amplitude, 0, 4)
   }
   const modEnvs: Spec = Object.create(null)
@@ -267,14 +271,32 @@ export function voice(part: Part, row: Spec, rate: number, macros: Spec) {
   }
   controls(0)
   const env = envelope(patch.envelope, gate, resolve)
-  const render = graph(part, a, rate, values)
+  const factor = patch.quality?.oversample ?? 1
+  const render = instrument(part, a, values, resolve, rate * factor, channel)
+  const selected = part.track.sample_attacks?.find((x: Spec) => x.attack_id === a.id)
+  const release = selected?.release_sample && part.media![selected.release_sample]
+  const rel = release?.[channel] ?? release?.[0]
+  const relRate = rel
+    ? (part.mediaRate! *
+        (a.pitch_segments.length ? hz(a.pitch_segments.at(-1).target_midi) : a.frequency)) /
+      hz(selected.root_midi)
+    : 1
+  const relGain = rel ? db(selected.release_gain_db) * (release.length === 1 ? Math.SQRT1_2 : 1) : 0
   let tick = 0
   return {
-    end: Math.min(row.stop_seconds ?? Infinity, a.onset_seconds + env.duration),
+    end: Math.min(
+      row.stop_seconds ?? Infinity,
+      a.onset_seconds + Math.max(env.duration, rel ? gate + rel.length / relRate : 0),
+    ),
     sample(seconds: number) {
       const t = seconds - a.onset_seconds
       if ((tick++ & 31) === 0) controls(t)
-      return gain * env.value(t) * render(t)
+      let sum = 0
+      for (let j = 0; j < factor; j++) sum += render(t + j / (rate * factor))
+      return (
+        (gain * env.value(t) * sum) / factor +
+        (rel && t >= gate ? update.amplitude * relGain * interpolate(rel, (t - gate) * relRate) : 0)
+      )
     },
   }
 }

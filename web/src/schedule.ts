@@ -6,6 +6,8 @@ export function schedule(w: Window, parts: Part[], destination: AudioNode, stem?
     volume = gain(ctx),
     output = gain(ctx)
   const processors: AudioWorkletNode[] = []
+  w.detectors = new Map(parts.map((p) => [p.track.id, gain(ctx)]))
+  w.effects = []
   const controls = new Map<string, AudioParam>()
   const routes = new Map<string, AudioNode>()
   const buses = new Map<string, GainNode>()
@@ -23,14 +25,15 @@ export function schedule(w: Window, parts: Part[], destination: AudioNode, stem?
     const node = new AudioWorkletNode(ctx, 'balag-track-v1', {
       numberOfInputs: 0,
       numberOfOutputs: 1,
-      outputChannelCount: [1],
+      outputChannelCount: [part.patch.multisample ? 2 : 1],
       processorOptions: { start, from: w.from, until: w.until, end, part },
     })
     processors.push(node)
     const pan = ctx.createStereoPanner()
     pan.pan.value = t.pan
     const strip = gain(ctx)
-    inserts(w, node, t.effects).connect(pan).connect(strip)
+    node.connect(pan)
+    inserts(w, pan, t.effects).connect(w.detectors.get(t.id)!).connect(strip)
     routes.set('track:' + t.id, strip)
     controls.set('track:' + t.id, strip.gain)
     if (!stem || stem === 'track:' + t.id) strip.connect(master)
@@ -42,13 +45,12 @@ export function schedule(w: Window, parts: Part[], destination: AudioNode, stem?
       strip.connect(send).connect(trim).connect(buses.get(id)!)
     }
   }
-  if (stem) master.connect(volume)
-  else {
-    inserts(w, master, b.master_effects).connect(volume)
-    automate(w, volume.gain, b.project.master_gain_db, b.project.master_gain_automation, db)
-  }
-  volume.connect(output).connect(destination)
+  master.connect(volume)
+  automate(w, volume.gain, b.project.master_gain_db, b.project.master_gain_automation, db)
+  const final = stem ? volume : inserts(w, volume, b.master_effects)
+  final.connect(output).connect(destination)
   output.gain.setValueAtTime(0, end)
+  processors.push(...w.effects)
   function stop(at = ctx.currentTime) {
     output.gain.cancelScheduledValues(at).setValueAtTime(0, at)
     for (const node of processors) node.port.postMessage({ stop: at })

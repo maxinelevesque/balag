@@ -13,7 +13,7 @@ class TrackProcessor extends AudioWorkletProcessor {
   end: number
   ramps: Spec[] = []
   macros: Spec = Object.create(null)
-  active: ReturnType<typeof voice>[] = []
+  active: ReturnType<typeof voice>[][] = []
   constructor({ processorOptions: o }: { processorOptions: Spec }) {
     super()
     this.part = o.part
@@ -51,17 +51,62 @@ class TrackProcessor extends AudioWorkletProcessor {
         rows[this.index].attack.onset_seconds <= s &&
         rows[this.index].attack.onset_seconds < this.cutoff
       ) {
-        this.active.push(voice(this.part, rows[this.index++], sampleRate, this.macros))
+        const row = rows[this.index++]
+        this.active.push(outputs[0].map((_, ch) => voice(this.part, row, sampleRate, this.macros, ch)))
       }
-      let sum = 0
-      for (let j = this.active.length - 1; j >= 0; j--) {
-        const v = this.active[j]
-        if (s >= v.end) this.active.splice(j, 1)
-        else sum += v.sample(s)
+      for (let ch = 0; ch < outputs[0].length; ch++) {
+        let sum = 0
+        for (let j = this.active.length - 1; j >= 0; j--) {
+          const v = this.active[j][ch]
+          if (s >= v.end) this.active.splice(j, 1)
+          else sum += v.sample(s)
+        }
+        if (!Number.isFinite(sum)) throw Error('Nonfinite voice')
+        outputs[0][ch][i] = sum
       }
-      buffer[i] = Number.isFinite(sum) ? sum : 0
     }
     return true
   }
 }
 registerProcessor('balag-track-v1', TrackProcessor)
+
+import { depth } from './depth.js'
+import { lane, db } from './dsp.js'
+import { beatAt } from './clock.js'
+class EffectProcessor extends AudioWorkletProcessor {
+  o: Spec
+  channels: ReturnType<typeof depth>[]
+  keys: string[]
+  constructor({ processorOptions: o }: { processorOptions: Spec }) {
+    super()
+    this.o = o
+    this.channels = [0, 1].map((ch) => depth(o.effect, sampleRate, ch))
+    this.keys = Object.keys(o.effect.automation ?? {})
+    this.port.onmessage = ({ data }) => {
+      if (data.stop !== undefined) o.end = Math.min(o.end, data.stop)
+    }
+  }
+  process(inputs: Float32Array[][], outputs: Float32Array[][]) {
+    const o = this.o,
+      e = o.effect,
+      detector = inputs[e.sidechain_track ? 1 : 0]
+    for (let i = 0; i < outputs[0][0].length; i++) {
+      const now = (currentFrame + i) / sampleRate
+      if (now >= o.end) return false
+      if (now < o.start) continue
+      const t = now - o.start + o.from
+      if (!(i & 31) && this.keys.length) {
+        const bar = beatAt(o.time, t) / o.meter + 1
+        for (const k of this.keys) e[k] = lane(e.automation[k], bar, e[k])
+      }
+      const level = Math.max(Math.abs(detector[0]?.[i] ?? 0), Math.abs(detector[1]?.[i] ?? 0))
+      for (let ch = 0; ch < 2; ch++) {
+        const x = inputs[0][ch]?.[i] ?? 0
+        const y = this.channels[ch](x, t, level)
+        outputs[0][ch][i] = (x + (y - x) * e.wet) * db(e.output_gain_db ?? 0)
+      }
+    }
+    return true
+  }
+}
+registerProcessor('balag-effect-v1', EffectProcessor)

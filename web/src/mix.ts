@@ -9,6 +9,8 @@ export interface Window {
   from: number
   until: number
   end: number
+  detectors?: Map<string, AudioNode>
+  effects?: AudioWorkletNode[]
 }
 export function gain(ctx: BaseAudioContext, value = 1) {
   const node = ctx.createGain()
@@ -34,12 +36,35 @@ export function automate(
     else param.linearRampToValueAtTime(convert(value), time)
   }
 }
-export const effectOps = ['lowpass', 'highpass', 'delay', 'saturate']
+const depthOps = ['compressor', 'reverb', 'diffuser', 'chorus', 'stereo_motion']
+export const effectOps = [...depthOps, 'lowpass', 'highpass', 'delay', 'saturate']
 export function inserts(w: Window, source: AudioNode, effects: readonly Spec[] = []) {
   const { ctx, bundle: b } = w
   for (const e of effects) {
     const auto = e.automation ?? {}
-    if (e.op === 'saturate') {
+    if (depthOps.includes(e.op)) {
+      const node = new AudioWorkletNode(ctx, 'balag-effect-v1', {
+        channelCount: 2,
+        channelCountMode: 'explicit',
+        numberOfInputs: e.sidechain_track ? 2 : 1,
+        outputChannelCount: [2],
+        processorOptions: {
+          effect: e,
+          start: w.start,
+          end: w.end,
+          from: w.from,
+          time: b.time,
+          meter: b.project.beats_per_bar,
+        },
+      })
+      w.effects!.push(node)
+      if (e.sidechain_track) {
+        const detector = w.detectors!.get(e.sidechain_track)
+        if (!detector) throw Error('Unavailable sidechain ' + e.sidechain_track)
+        detector.connect(node, 0, 1)
+      }
+      source = source.connect(node)
+    } else if (e.op === 'saturate') {
       const drive = gain(ctx),
         post = gain(ctx),
         shape = ctx.createWaveShaper()
