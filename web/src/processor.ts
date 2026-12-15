@@ -11,6 +11,7 @@ class TrackProcessor extends AudioWorkletProcessor {
   offset: number
   cutoff: number
   end: number
+  ramps: Spec[] = []
   macros: Spec = Object.create(null)
   active: ReturnType<typeof voice>[] = []
   constructor({ processorOptions: o }: { processorOptions: Spec }) {
@@ -22,6 +23,10 @@ class TrackProcessor extends AudioWorkletProcessor {
     this.index = this.part.voices.findIndex((v) => v.attack.onset_seconds >= o.from)
     if (this.index < 0) this.index = this.part.voices.length
     this.port.onmessage = ({ data }) => {
+      if (data.macro) {
+        this.ramps = this.ramps.filter((r) => r.macro !== data.macro || r.at < data.at)
+        this.ramps.push(data)
+      }
       if (data.stop !== undefined) this.end = Math.min(this.end, data.stop)
     }
   }
@@ -31,6 +36,15 @@ class TrackProcessor extends AudioWorkletProcessor {
     for (let i = 0; i < buffer.length; i++) {
       const now = (currentFrame + i) / sampleRate
       if (now >= this.end) return false
+      if ((i & 31) === 0)
+        for (let j = 0; j < this.ramps.length; j++) {
+          const r = this.ramps[j]
+          if (now < r.at) continue
+          r.base ??= this.macros[r.macro] ?? this.part.patch.parameters[r.macro].default
+          this.macros[r.macro] =
+            now >= r.end ? r.value : r.base + ((r.value - r.base) * (now - r.at)) / (r.end - r.at)
+          if (now >= r.end) this.ramps.splice(j--, 1)
+        }
       const s = now - this.offset
       while (
         this.index < rows.length &&

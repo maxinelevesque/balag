@@ -78,3 +78,12 @@ test('short gate captures the current attack level', () => {
   assert.ok(Math.abs(v.value(0.1) - v.value(0.1 - 1e-9)) < 1e-6)
   assert.equal(v.value(0.31), 0)
 })
+
+import { quantize } from './dist/transport.js'
+test('quantization follows the playing tempo map at and between bar lines', () => {
+  const b = fixture('performance-source15')
+  assert.equal(quantize(b, 0, 'nextBar'), 2.5)
+  assert.equal(quantize(b, 2.5, 'nextBar'), 6)
+  assert.equal(quantize(b, 2.51, 'nextBeat'), 3.28125)
+  assert.equal(quantize(b, 3, { seconds: 1 }), 3)
+})

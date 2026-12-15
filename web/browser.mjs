@@ -40,6 +40,7 @@ export async function withPage(run) {
 }
 
 export async function smoke(page) {
+  await adaptive(page)
   for (const name of [
     'performance-source15',
     'production-controls-study',
@@ -57,4 +58,52 @@ export async function smoke(page) {
     assert.deepEqual(result.capabilities, [])
     assert.ok(result.peaks.every((p) => p > 0 && p < 1))
   }
+}
+
+async function adaptive(page) {
+  const b = JSON.parse(await readFile(new URL('golden/production-controls-study.json', import.meta.url)))
+  const result = await page.evaluate(async (b) => {
+    const { BalagWeb } = await import('/dist/index.js')
+    b.sections = [
+      { id: 'explore', name: 'Explore', bars: [1, 1] },
+      { id: 'combat', name: 'Combat', bars: [2, 2] },
+    ]
+    const context = new OfflineAudioContext(2, 24000 * 7, 24000)
+    const engine = await BalagWeb.create({ context })
+    const cue = await engine.load(b)
+    const perf = cue.play({
+      from: { section: 'explore' },
+      loop: { section: 'explore' },
+      fadeInBeats: 0.2,
+    })
+    perf.setTrackGain('glass', -2, { rampBeats: 1 })
+    perf.setSend('glass', 'glass', -3, { at: 'nextBeat' })
+    perf.queueSection('combat', { at: 'nextBar', crossfadeBeats: 0.5 })
+    perf.stop({ at: { seconds: 5 }, fadeBeats: 1 })
+    const pcm = (await context.startRendering()).getChannelData(0)
+    const peaks = [0, 2, 4, 6].map((t) =>
+      pcm.slice(t * 24000, (t + 1) * 24000).reduce((p, x) => Math.max(p, Math.abs(x)), 0),
+    )
+    const live = new AudioContext()
+    await live.resume()
+    try {
+      const liveEngine = await BalagWeb.create({ context: live })
+      const playing = (await liveEngine.load(b)).play({ gainDb: -30 })
+      const done = new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(Error('Missing end callback')), 5000)
+        playing.on('end', () => {
+          clearTimeout(timeout)
+          resolve()
+        })
+      })
+      playing.stop({ at: { seconds: live.currentTime + 0.15 } })
+      await done
+    } finally {
+      await live.close()
+    }
+    return peaks
+  }, b)
+  console.log('adaptive playback', result)
+  assert.ok(result.slice(0, 3).every((x) => x > 0 && x < 1))
+  assert.equal(result[3], 0)
 }

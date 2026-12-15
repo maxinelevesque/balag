@@ -156,3 +156,19 @@ Stems are processed tracks before sends and whole bus returns, before master
 processing. Offline output is bounded to 32 million stereo frames total.
 Use trusted compiler output. Structural and timing checks do not sandbox
 arbitrary DSP graphs. Run `npm run browser` on a Chrome render host after build.
+
+## M2 adaptive host
+
+Pass inclusive `loop: {bars: [1, 4]}` or a section ID. A 180 ms scheduling
+window prepares new live iterations. Voices within each iteration start on
+the audio thread. Each iteration gets its own automation and up to 32 seconds
+of overlap for ringing voices and effects. Offline contexts schedule up to
+256 iterations before rendering. The ordinary offline helper plays once.
+Track and send gains are dB trims on the authored mix. Macro values use the
+declared parameter range. Queued sections replace the loop range when looping,
+or play once otherwise. Stop and transitions use the current performance clock.
+Keep the context open until the end callback. Spatial routes arrive in M4.
+
+The browser test exercises a standalone game-style host with loop, section
+transition, trim, send, fade and live completion. Actual game integration
+requires testing against the consumer and its manifest.
