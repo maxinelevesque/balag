@@ -203,8 +203,15 @@ power differences (≤2 dB, Welch estimate), first 1%-of-peak crossing
 (≤2 ms) and correlation of 10 ms stereo RMS envelopes (≥0.9). A silent
 or too-short comparison is inconclusive and fails. Each mix and active
 stem must pass. The CLI returns the measured pass flag even on a mismatch.
-CI requires a complete report, independently of whether parity was achieved.
+CI requires all thresholds for the mix, lead and pulse of performance-source15.
 First-onset alignment does not establish every later transient's timing.
+
+On a render host, run `uv run --no-dev node web/parity.mjs` from the root after
+building to compare every available example serially. On GitHub, include
+`[web-corpus]` in the pushed tip commit message for the same sweep. The job
+summary distinguishes unavailable examples, render errors and measured misses.
+The log includes per-output metrics. Render errors fail the sweep. Tolerance
+misses outside the reference study are reported for tuning.
 
 ## M4 spatial and texture preview
 

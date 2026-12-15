@@ -31,6 +31,8 @@ start.onclick = async () => {
     point = engine.spatial.emitter({ position: [0, 0, -1.5] })
     perf.routeTrack('lead', point)
     let changes = 0,
+      transitions = 0,
+      current = 'explore',
       beats = 0,
       interruptions = 0,
       previous = origin,
@@ -40,6 +42,12 @@ start.onclick = async () => {
       if (!['running', 'closed'].includes(context.state)) interruptions++
     }
     perf.on('beat', () => beats++)
+    perf.on('section', ({ section }) => {
+      if (section && section !== current) {
+        current = section
+        transitions++
+      }
+    })
     stop.disabled = false
     stop.onclick = () => finish('Stopped\n' + status.textContent)
     timer = setInterval(() => {
@@ -59,7 +67,8 @@ start.onclick = async () => {
           context.state + ' · ' + context.sampleRate + ' Hz',
           t.toFixed(1) + ' / 600 audio seconds',
           ((performance.now() - wall) / 1000).toFixed(1) + ' wall seconds',
-          beats + ' beats · ' + changes + ' transitions requested',
+          'Beats ' + beats + ' · Transitions requested ' + changes,
+          'Transitions observed ' + transitions + ' · ' + current,
           interruptions + ' context interruptions',
           Math.round(maxGap * 1000) + ' ms largest UI tick gap',
         ].join('\n')

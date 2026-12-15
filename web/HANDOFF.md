@@ -4,6 +4,12 @@ Use the public [balag repository](https://github.com/maxinelevesque/balag)
 at branch `web/m4-spatial` while the PR stack is under review. Record
 `git rev-parse HEAD` with feedback. No private history or game code is needed.
 
+If you received the prebuilt ZIP, unpack it on your HTTPS host and open
+`soak.html`. The revision is in `REVISION.txt`. Skip the build and copy steps.
+Run the audition in the foreground for ten minutes, starting at low volume.
+The section counter records transport callbacks. Listen for audible changes
+and dropouts as well.
+
 1. From `web/`, run `npm ci --ignore-scripts && npm test` with Node 22+.
    Copy the complete `dist/` directory as static files. The top-level module
    loads a sibling worklet by URL. Preserve the file names and serve JavaScript

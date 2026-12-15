@@ -10,6 +10,11 @@ export async function withPage(run) {
     channel: process.env.BALAG_CHROME_CHANNEL ?? 'chrome',
     args: ['--autoplay-policy=no-user-gesture-required'],
   })
+  const fixtures = new Map([
+    ['/soak.html', 'text/html'],
+    ['/soak.mjs', 'text/javascript'],
+    ['/golden/spatial-nrt-study/source.json', 'application/json'],
+  ])
   const server = createServer(async (req, res) => {
     const path = req.url
     if (path === '/') {
@@ -17,10 +22,10 @@ export async function withPage(run) {
       res.end('<!doctype html>')
       return
     }
-    if (/^\/dist\/[a-z0-9_-]+\.js$/.test(path)) {
+    if (fixtures.has(path) || /^\/dist\/[a-z0-9_-]+\.js$/.test(path)) {
       try {
         const content = await readFile(new URL('.' + path, import.meta.url))
-        res.setHeader('content-type', 'text/javascript')
+        res.setHeader('content-type', fixtures.get(path) ?? 'text/javascript')
         res.end(content)
         return
       } catch {}
@@ -63,10 +68,26 @@ export async function smoke(page) {
     assert.deepEqual(result.capabilities, [])
     assert.ok(result.peaks.every((p) => p > 0 && p < 1))
   }
+  // Exercise the actual handoff files and the first live section change.
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(new URL('/soak.html', page.url()).href)
+  await page.locator('#start').click()
+  await page.waitForFunction(
+    () => document.querySelector('#status').textContent.includes('Transitions observed 1 · combat'),
+    undefined,
+    { timeout: 30000 },
+  )
+  console.log('Audition', await page.locator('#status').textContent())
+  await page.locator('#stop').click()
+  await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Stopped'))
+  assert.deepEqual(errors, [])
 }
 
 async function adaptive(page) {
-  const b = JSON.parse(await readFile(new URL('golden/production-controls-study.json', import.meta.url)))
+  const b = JSON.parse(
+    await readFile(new URL('golden/production-controls-study.json', import.meta.url)),
+  )
   const result = await page.evaluate(async (b) => {
     const { BalagWeb } = await import('/dist/index.js')
     b.sections = [
