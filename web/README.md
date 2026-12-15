@@ -149,7 +149,10 @@ voices as their frames arrive. Continuous controls update every 32 samples. Glid
 Performed gain updates follow 64-frame reference block timing with the
 50 ms NRT preroll accounted for. Score addresses and onset times stay intact.
 Mix automation runs on AudioParams. Ramped delay times use a 1/16-quarter
-grid. The web saw, noise, random modulation, filtering and envelope timing
+grid. For legacy scores before v15, the worklet reconstructs the reference
+server's 64-frame output blocks including its cropped 50 ms preroll.
+Granular and performed voices retain sample offsets. The score event
+timestamps do not change. The web saw, noise, random modulation, filtering and envelope timing
 are independent implementations. Expect differences from scsynth.
 Stems are processed tracks before sends and whole bus returns, after master gain and before master
 processing. Offline output is bounded to 32 million stereo frames total.
@@ -202,7 +205,9 @@ Comparison measures absolute integrated LUFS difference (≤1 LU), octave
 power differences (≤2 dB, Welch estimate), first 1%-of-peak crossing
 (≤2 ms) and correlation of 10 ms stereo RMS envelopes (≥0.9). A silent
 or too-short comparison is inconclusive and fails. Each mix and active
-stem must pass. The CLI returns the measured pass flag even on a mismatch.
+stem must pass. The additional `web_minus_python_lu` and
+`web_minus_python_octave_db` fields show the direction of a mismatch.
+Positive values mean the web output is louder. The CLI returns the measured pass flag even on a mismatch.
 CI requires all thresholds for the mix, lead and pulse of performance-source15.
 First-onset alignment does not establish every later transient's timing.
 

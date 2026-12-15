@@ -19,7 +19,10 @@
 - [Web Audio M4](../web/README.md) adds live and offline graph playback.
   Adaptive controls, rich voices and browser WAV comparison are available.
   Spatial and texture previews include a [device audition](../web/HANDOFF.md).
-  Physical iOS playback, game integration and broad audio parity remain unverified.
+  The [first full sweep](https://github.com/maxinelevesque/balag/actions/runs/49458705093/job/152250241598)
+  passed all thresholds on one of 23 rendered projects. Five lacked public assets
+  or a supported voice. Treat these renders as previews. Physical iOS playback
+  and game integration remain unverified.
 - Distributed rendering requires your own Modal account; a self-host backend
   arrives with 1.0.
 - Atmos delivery needs AWS; there is no local Atmos encoder. Height and object

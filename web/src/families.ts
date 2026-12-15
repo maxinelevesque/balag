@@ -12,7 +12,11 @@ function operators(p: Spec, a: Spec, v: Spec, read: Read, rate: number) {
     const key = op.key_scale,
       floor = op.touch?.floor ?? 1
     let phase = 0,
-      raw = 0
+      raw = 0,
+      pitch = NaN,
+      touch = NaN,
+      response = 1,
+      keyGain = 1
     return (t: number) => {
       const f =
         read(op.tuning.value) *
@@ -22,14 +26,18 @@ function operators(p: Spec, a: Spec, v: Spec, read: Read, rate: number) {
       for (const link of links) pm += signals[link.source] * read(link.index_radians)
       raw = Math.sin(phase + pm)
       phase = (phase + (tau * f) / rate) % tau
-      let level = read(op.level) * (floor + (1 - floor) * v.$touch ** (op.touch?.curve ?? 1))
-      if (key) {
-        const oct = Math.log2(v.$frequency / 440) + (69 - key.breakpoint_midi) / 12
-        level *= db(
+      if (v.$touch !== touch) {
+        touch = v.$touch
+        response = floor + (1 - floor) * touch ** (op.touch?.curve ?? 1)
+      }
+      if (key && v.$frequency !== pitch) {
+        pitch = v.$frequency
+        const oct = Math.log2(pitch / 440) + (69 - key.breakpoint_midi) / 12
+        keyGain = db(
           Math.abs(oct) * (oct < 0 ? (key.low_db_per_octave ?? 0) : (key.high_db_per_octave ?? 0)),
         )
       }
-      signals[id] = raw * env.value(t) * level
+      signals[id] = raw * env.value(t) * read(op.level) * response * keyGain
     }
   })
   return (t: number) => {
@@ -63,44 +71,53 @@ function spectral(p: Spec, v: Spec, read: Read, rate: number) {
   }
 }
 
-function body(spec: Spec, v: Spec, read: Read, rate: number) {
+function body(spec: Spec, v: Spec, read: Read, rate: number, continuous = true) {
   if (spec.kind === 'pluck') {
-    const memory = new Float32Array(rate)
+    const memory = new Float32Array(Math.ceil(0.1 * rate) + 2)
     let head = 0,
-      last = 0
+      last = 0,
+      dc = 0,
+      age = 0
     return (input: number) => {
-      const f = v.$frequency * read(spec.tuning_ratio ?? 1)
-      const d = clamp(rate / f - read(spec.damping), 2, rate - 1)
-      const pos = (head + rate - d) % rate,
+      const f = clamp(v.$frequency * read(spec.tuning_ratio ?? 1), 20, rate * 0.25)
+      const damping = read(spec.damping)
+      const omega = (tau * f) / rate
+      const lag = Math.atan2(damping * Math.sin(omega), 1 - damping * Math.cos(omega)) / omega
+      const delay = clamp(rate / f - lag, 2, memory.length - 1)
+      const pos = (head + memory.length - delay) % memory.length,
         i = Math.floor(pos)
-      const y = memory[i] + (memory[(i + 1) % rate] - memory[i]) * (pos - i)
+      const y = memory[i] + (memory[(i + 1) % memory.length] - memory[i]) * (pos - i)
+      const filtered = y + (last - y) * damping
       memory[head] =
-        input + (y + (last - y) * read(spec.damping)) * 10 ** (-3 / (f * read(spec.decay_seconds)))
-      last = y
-      head = (head + 1) % rate
-      return y * read(spec.gain ?? 0.5)
+        (age++ < delay ? input : 0) +
+        filtered * 10 ** ((-3 * delay) / (rate * read(spec.decay_seconds)))
+      head = (head + 1) % memory.length
+      dc = filtered - last + 0.995 * dc
+      last = filtered
+      return dc * read(spec.gain ?? 0.5)
     }
   }
   const modes = spec.modes.map((m: Spec) => {
-    let re = 0,
-      im = 0
+    let y1 = 0,
+      y2 = 0
     return (x: number, f: number, scale: number) => {
       const phase = (tau * f * m.ratio) / rate
-      if (phase >= Math.PI) return 0
-      const decay = 10 ** (-3 / (rate * m.decay_seconds * scale))
-      const cos = Math.cos(phase) * decay,
-        sin = Math.sin(phase) * decay
-      const next = re * cos - im * sin + x
-      im = re * sin + im * cos
-      re = next
-      return m.level * im
+      if (phase > tau * 0.45) return 0
+      const radius = 10 ** (-3 / (rate * m.decay_seconds * scale))
+      const square = radius * radius
+      const y = x + ((4 * square * Math.cos(phase)) / (1 + square)) * y1 - square * y2
+      const output = 0.5 * (y - y2)
+      y2 = y1
+      y1 = y
+      return m.level * output
     }
   })
+  const normalization = continuous ? 24000 / rate : 1
   return (x: number) => {
     let y = 0
     const f = v.$frequency * read(spec.tuning_ratio ?? 1)
     for (const m of modes) y += m(x, f, read(spec.decay_scale ?? 1))
-    return y * read(spec.gain ?? 0.5)
+    return y * read(spec.gain ?? 0.5) * normalization
   }
 }
 
@@ -117,19 +134,21 @@ export function instrument(part: Part, a: Spec, v: Spec, read: Read, rate: numbe
   else if (p.nodes) render = graph(part, a, rate, v)
   else if (p.excitation) {
     const e = p.excitation,
-      process = body(p.resonator, v, read, rate)
+      process = body(p.resonator, v, read, rate, e.kind !== 'impulse')
     const next = randomStream(part.seed, a.note_ids[0] + '/excitation'),
       low = filter(rate, false)
     let frame = 0
     render = (t) => {
-      const x =
-        e.kind === 'impulse'
-          ? Number(frame++ === 0)
-          : e.kind === 'sample'
+      let x = 0
+      if (e.kind === 'impulse') x = Number(frame++ === 0)
+      else if (t < read(e.seconds)) {
+        const excitation =
+          e.kind === 'sample'
             ? interpolate(part.media![e.sample][0], t * part.mediaRate!)
-            : t < read(e.seconds)
-              ? low(next() / 2147483648 - 1, read(e.cutoff_hz ?? 10000))
-              : 0
+            : next() / 2147483648 - 1
+        const burst = 1 - Math.expm1((-4 * t) / read(e.seconds)) / Math.expm1(-4)
+        x = low(excitation, Math.min(read(e.cutoff_hz ?? 10000), rate * 0.45)) * burst
+      }
       return process(x * read(e.level) * v.$touch ** (e.touch_curve ?? 1))
     }
   }
@@ -170,17 +189,25 @@ export function instrument(part: Part, a: Spec, v: Spec, read: Read, rate: numbe
     }
   }
   for (const s of p.wave_processors ?? []) {
+    let previous = 0,
+      dc = 0
+    const pole = Math.exp((-tau * 20) / rate)
     const process = filter(rate, s.kind === 'highpass'),
       prev = render
     render = (t) => {
       const x = prev(t),
         driven = x * read(s.drive ?? 1) + read(s.bias ?? 0)
-      const y =
+      let y =
         s.kind === 'tanh'
           ? Math.tanh(driven)
           : s.kind === 'fold'
             ? 1 - Math.abs(((((driven + 1) % 4) + 4) % 4) - 2)
             : process(x, read(s.frequency), read(s.rq ?? 1))
+      if ((s.kind === 'tanh' || s.kind === 'fold') && s.dc_block !== false) {
+        dc = y - previous + pole * dc
+        previous = y
+        y = dc
+      }
       return (x + (y - x) * read(s.wet ?? 1)) * read(s.gain ?? 1)
     }
   }
