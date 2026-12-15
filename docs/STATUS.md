@@ -19,13 +19,12 @@
 - [Web Audio M4](../web/README.md) adds live and offline graph playback.
   Adaptive controls, rich voices and browser WAV comparison are available.
   Spatial and texture previews include a [device audition](../web/HANDOFF.md).
-  The [first full sweep](https://github.com/maxinelevesque/balag/actions/runs/49458705093/job/152250241598)
-  passed all thresholds on one of 23 rendered projects. Five lacked public assets
-  or a supported voice. The [timing and dynamics corrections](https://github.com/maxinelevesque/balag/actions/runs/49460159521/job/152254957551)
-  brought four mixes within tolerance, including Passing Current. Only
-  performance-source15 passed on every stem too. Treat these renders as
-  previews. Physical iOS playback
-  and game integration remain unverified.
+  Treat browser renders as previews. The [voice filter sweep](https://github.com/maxinelevesque/balag/actions/runs/49461709257/job/152260113364)
+  passed ten mixes and six complete projects out of 23, and exposed a saw
+  startup offset. Five studies lacked public assets or a supported voice.
+  Physical iOS playback and game integration remain unverified.
+  Earlier results cover the [initial sweep](https://github.com/maxinelevesque/balag/actions/runs/49458705093/job/152250241598)
+  and [timing corrections](https://github.com/maxinelevesque/balag/actions/runs/49460159521/job/152254957551).
 - Distributed rendering requires your own Modal account; a self-host backend
   arrives with 1.0.
 - Atmos delivery needs AWS; there is no local Atmos encoder. Height and object

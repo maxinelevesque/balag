@@ -1,7 +1,7 @@
 # Game host handoff
 
 Use the public [balag repository](https://github.com/maxinelevesque/balag)
-at branch `web/voice-response` while the PR stack is under review. Record
+at branch `web/saw-startup` while the PR stack is under review. Record
 `git rev-parse HEAD` with feedback. No private history or game code is needed.
 
 If you received the prebuilt ZIP, unpack it on your HTTPS host and open
