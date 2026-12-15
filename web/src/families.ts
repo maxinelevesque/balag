@@ -1,3 +1,4 @@
+import { granular } from './grains.js'
 import { clamp, db, envelope, filter, graph, hz, tau, type Part, type Spec } from './dsp.js'
 import { randomStream } from './random.js'
 
@@ -110,7 +111,8 @@ export function interpolate(data: Float32Array, position: number) {
 export function instrument(part: Part, a: Spec, v: Spec, read: Read, rate: number, channel: number) {
   const p = part.patch
   let render: (t: number) => number = () => 0
-  if (p.operators) render = operators(p, a, v, read, rate)
+  if (p.granular) render = granular(part, a, v, read, rate, channel)
+  else if (p.operators) render = operators(p, a, v, read, rate)
   else if (p.spectrum) render = spectral(p, v, read, rate)
   else if (p.nodes) render = graph(part, a, rate, v)
   else if (p.excitation) {

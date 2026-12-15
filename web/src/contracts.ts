@@ -120,7 +120,15 @@ export type AssetResolver = (url: string, id: string) => string | Promise<string
 export interface Engine {
   load(bundle: Bundle, options?: { assets?: AssetResolver }): Promise<Cue>
   listener: { setPose(pose: Pose): void }
-  spatial: { emitter(options: EmitterOptions): Emitter }
+  spatial: {
+    emitter(options: EmitterOptions): Emitter
+    importScene(
+      scene: Fields,
+      bundle: Pick<Bundle, 'content_hash'>,
+      poseId?: string,
+      start?: number,
+    ): Map<string, Emitter>
+  }
 }
 export interface Options {
   quality?: 'auto' | 'low' | 'medium' | 'high'

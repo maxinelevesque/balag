@@ -145,3 +145,53 @@ test('a held pitch changes inside the first control quantum', () => {
   v.sample(at)
   assert.ok(v.sample(at + 1 / 48000) < v.sample(at + 2 / 48000))
 })
+
+import { webPosition } from './dist/spatial.js'
+import { depth } from './dist/depth.js'
+test('balag coordinates map to browser axes', () => {
+  assert.deepEqual(webPosition([2, 3, 4]), [-3, 4, -2])
+})
+test('grain scatter is repeatable, stereo and bounded', () => {
+  const b = fixture('granular-controls-study')
+  assert.match(plan(b).report[0].reason, /asset:/)
+  b.assets['owned-source'] = { status: 'bound', sha256: '0'.repeat(64), url: 'assets/' + '0'.repeat(64) }
+  const part = plan(b).parts[0]
+  Object.assign(part.patch.granular, {
+    output_channels: 2,
+    pan_spread: 1,
+    position_spread: 0.4,
+    interpolation: 'cubic',
+  })
+  part.mediaRate = 24000
+  part.media = { 'owned-source': [Float32Array.from({ length: 1200 }, (_, i) => Math.sin(i * 0.2))] }
+  const render = (ch) => {
+    const v = voice(part, part.voices[0], 24000, {}, ch)
+    return Float32Array.from({ length: 5000 }, (_, i) => v.sample(i / 24000))
+  }
+  const left = render(0)
+  assert.ok(left.every(Number.isFinite))
+  assert.deepEqual(left, render(0))
+  assert.notDeepEqual(left, render(1))
+})
+test('tape echoes start at the authored delay and recirculate', () => {
+  const e = {
+    op: 'tape_echo',
+    delay_seconds: 0.02,
+    oversample: 1,
+    feedback: 0.5,
+    damping_hz: 2000,
+    drive_db: 0,
+    wow_hz: 0.3,
+    wow_depth_seconds: 0,
+    flutter_hz: 6,
+    flutter_depth_seconds: 0,
+    phase_cycles: 0,
+  }
+  const process = depth(e, 24000, 0)
+  const pcm = Array.from({ length: 1000 }, (_, i) => process(Number(i === 0), i / 24000))
+  assert.equal(
+    pcm.findIndex((x) => x > 0),
+    480,
+  )
+  assert.ok(pcm[960] > 0 && pcm[960] < pcm[480])
+})

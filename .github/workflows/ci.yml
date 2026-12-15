@@ -84,4 +84,7 @@ jobs:
           uv run --no-dev balag --project examples/performance-source15 render --backend web --stems --bars 2-3 --output "$RUNNER_TEMP/web.wav" --json
           test -s "$RUNNER_TEMP/web.wav"
           uv run --no-dev balag --project examples/performance-source15 compare --backends python,web --json | tee "$RUNNER_TEMP/parity.json"
-          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert "mix" in r["results"] and "stems/lead" in r["results"] and type(r["pass"]) is bool' "$RUNNER_TEMP/parity.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert "mix" in r["results"] and "stems/lead" in r["results"] and "stems/pulse" in r["results"] and r["pass"] is True' "$RUNNER_TEMP/parity.json"
+      - name: Compare all available public examples serially
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[web-corpus]')
+        run: uv run --no-dev node web/parity.mjs

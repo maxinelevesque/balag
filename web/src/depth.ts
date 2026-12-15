@@ -18,6 +18,29 @@ function line(seconds: number, rate: number) {
 }
 
 export function depth(e: Spec, rate: number, ch: number) {
+  if (e.op === 'tape_echo') {
+    const factor = e.oversample ?? 1
+    if (![1, 2, 4].includes(factor)) throw Error('Invalid tape oversampling')
+    const r = rate * factor
+    const tape = line(2.02, r),
+      alpha = 1 - Math.exp((-tau * e.damping_hz) / r)
+    let low = 0
+    return (x: number, t: number) => {
+      let y = 0
+      for (let j = 0; j < factor; j++) {
+        const now = t + j / r
+        const delay =
+          e.delay_seconds +
+          e.wow_depth_seconds * Math.sin(tau * (now * e.wow_hz + e.phase_cycles)) +
+          e.flutter_depth_seconds * Math.sin(tau * (now * e.flutter_hz + e.phase_cycles))
+        const echo = tape.read(delay * r)
+        low += alpha * (echo - low)
+        tape.write(Math.tanh((x + low * e.feedback) * db(e.drive_db)))
+        y += echo
+      }
+      return y / factor
+    }
+  }
   if (e.op === 'chorus') {
     const memory = line(0.16, rate)
     return (x: number, t: number) => {

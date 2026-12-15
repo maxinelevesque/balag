@@ -18,7 +18,11 @@ const graphOps = [
 const q = ([n, d]: Quarter) => n / d
 function unsupported(p: Spec): string[] {
   const reasons: string[] = []
-  if (!['graph', 'sample', 'multisample', 'operator', 'spectral', 'resonant'].includes(p.family))
+  if (
+    !['graph', 'granular', 'sample', 'multisample', 'operator', 'spectral', 'resonant'].includes(
+      p.family,
+    )
+  )
     reasons.push(p.family)
   if (!['segments', 'adsr', 'percussive', undefined].includes(p.envelope.type))
     reasons.push('envelope/' + p.envelope.type)
@@ -83,6 +87,12 @@ export function plan(b: Bundle, options: Options = {}) {
     parts: Part[] = []
   function checkEffects(address: string, fx: readonly Spec[] = []) {
     for (const e of fx) {
+      if (e.op === 'convolve_ir' && b.assets[e.ir_id]?.status !== 'bound')
+        report.push({
+          address: address + '/effect:' + e.id,
+          reason: 'asset:' + e.ir_id,
+          action: 'blocked',
+        })
       if (!effectOps.includes(e.op))
         report.push({ address: address + '/effect:' + e.id, reason: e.op, action: 'blocked' })
       if (
@@ -107,6 +117,7 @@ export function plan(b: Bundle, options: Options = {}) {
     const issues = unsupported(patch)
     for (const id of [
       (patch as Spec).sample,
+      (patch as Spec).granular?.sample,
       (patch as Spec).excitation?.sample,
       ...((track as Spec).sample_attacks ?? []).flatMap((x: Spec) => [x.sample, x.release_sample]),
     ])

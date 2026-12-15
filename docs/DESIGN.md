@@ -19,6 +19,8 @@ contributing.
 - The [Web Audio bundle](../web/README.md) reuses Python score expansion and
   resolved voice ownership. The host owns adaptive rules and media resolution.
   Live and offline contexts share a track worklet. Capability checks apply per operation.
+  Browser spatial previews use camera poses, built-in panners and explicit
+  per-track or return routes. Python owns the reference and delivery paths.
 - **Rendering uses SuperCollider's `scsynth` in non-realtime mode** through
   Supriya: no `sclang`, audio device, GUI or persistent server. The backend is
   replaceable; source syntax never exposes backend specifics.
