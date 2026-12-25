@@ -297,6 +297,8 @@ def _documents():
     add_granular_schemas(result)
     from .production14 import add_schemas as add_production_schemas
     add_production_schemas(result)
+    from .web_schema import bundle_schema
+    result["web-bundle"] = bundle_schema()
     for name, schema in result.items():
         version = int(name.rsplit('-v',1)[1]) if '-v' in name and name.rsplit('-v',1)[1].isdigit() else 1
         topic = name.rsplit('-v', 1)[0] if version > 1 else name

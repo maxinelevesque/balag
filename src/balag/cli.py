@@ -29,6 +29,12 @@ def parser():
     p = common(ArgumentParser(prog="balag"))
     p.add_argument("--version", action="version", version=__version__)
     commands = p.add_subparsers(dest="command", required=True)
+    export = common(commands.add_parser("export", help="Compile portable performance data"))
+    web = common(export.add_subparsers(dest="action", required=True).add_parser("web"))
+    web.add_argument("--score-only", action="store_true",
+                     help="Leave sample IDs explicitly unbound for score inspection")
+    web.add_argument("--asset-dir", type=Path,
+                     help="Create a new assets directory for the bundle's verified media")
     spatial = common(commands.add_parser('spatial', help='Spatial scenes, receiver reports and explicit field exports'))
     spatial_actions = spatial.add_subparsers(dest='action', required=True)
     spatial_inspect = common(spatial_actions.add_parser('inspect'))
@@ -1759,6 +1765,9 @@ def dispatch(args):
         return {"ok": True, "project_hash": project.identity, "events": len(project.events()),
                 "tracks": ["track:" + t["id"] for t in project.tracks],
                 "duration_seconds": project.duration_seconds}
+    if args.command == "export":
+        from .web_bundle import export_web
+        return export_web(project, score_only=args.score_only, asset_dir=args.asset_dir)
     if args.command == "score":
         return project.score()
     if args.command == "render":

@@ -16,6 +16,9 @@ contributing.
   operations form the compiler boundary. [Source contracts](SOURCE.md),
   [connected voices](SOURCE21.md), [coupled instruments](SOURCE22.md) and
   [studio processing](SOURCE23.md) keep explicit, versioned semantics.
+- The [Web Audio bundle](../web/README.md) reuses Python score expansion and
+  resolved voice ownership. The host owns adaptive rules and media resolution.
+  Browser DSP support is assessed per operation.
 - **Rendering uses SuperCollider's `scsynth` in non-realtime mode** through
   Supriya: no `sclang`, audio device, GUI or persistent server. The backend is
   replaceable; source syntax never exposes backend specifics.
