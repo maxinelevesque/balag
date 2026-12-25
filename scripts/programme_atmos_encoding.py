@@ -16,8 +16,8 @@ import time
 from balag import jobs
 from balag.authoring import _directory
 from balag.spatial_review_policy import official_atmos_stem
-from scripts import aws_atmos_pilot as pilot, programme_atmos_upload as inputs
-from scripts.aws_atmos_content import put_content
+from . import aws_atmos_pilot as pilot, programme_atmos_upload as inputs
+from .aws_atmos_content import put_content
 
 
 def request(spec, uploaded):

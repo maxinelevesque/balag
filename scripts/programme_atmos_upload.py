@@ -15,8 +15,8 @@ from balag import jobs
 from balag.authoring import _directory
 from balag.bounded_io import read_json
 from balag.render_artifact_cache import publish_closed
-from scripts.aws_atmos_content import ContentNotFound, put_content
-from scripts import master_programme_atmos_source as source
+from .aws_atmos_content import ContentNotFound, put_content
+from . import master_programme_atmos_source as source
 
 CONTRACT = "saved-master-atmos-upload-v1"
 

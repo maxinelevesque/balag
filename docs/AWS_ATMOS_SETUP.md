@@ -8,16 +8,31 @@ audio-only encode has cost on the order of a cent, plus small S3 transfer.
 
 ## What to install on another machine
 
-Use a **Linux Git checkout** of [balag](https://github.com/maxinelevesque/balag).
-The controller packages committed worker scripts, native sources and the lockfile.
-The wheel alone and the separate song repository lack that checkout. On an existing
-clone, fetch and fast-forward to a revision that contains `production atmos-request`.
-Run the commands below at the checkout root.
+Run `balag atmos check --json` first. It reports the engine version, local
+worker preflight and ledger availability without contacting a provider. It
+does not check credentials or grant approval to spend.
+
+| Command | What happens | Installation |
+|---|---|---|
+| `balag atmos plan` | Verify metadata and write a request | Wheel or checkout |
+| `balag atmos create` | Freeze a new handle and worker archive | Clean Git checkout |
+| `balag atmos run` | Dispatch or recover that handle, potentially billable | Clean Git checkout |
+| `balag atmos inspect` | Verify local status, optionally query Modal with `--live` | Wheel or checkout |
+| `balag atmos extract` | Verify the archive and save its MP4 | Wheel or checkout |
+
+For cloud work use a Linux checkout of [balag](https://github.com/maxinelevesque/balag).
+Use the same revision for planning and capture. A wheel can plan and recover
+files offline, but worker capture requires the committed engine, lockfile and
+native sources. A demos checkout contains the music. From the engine root run
 
 ```sh
 uv sync --locked
-uv run python -m balag.cli production atmos-request --help
+uv run --locked balag atmos check --json
 ```
+
+On an installed wheel omit `uv run --locked` in the offline commands.
+Existing `production atmos-request` and `production master-export-*` commands use
+the same controller. Existing handles remain the source of truth for retries.
 
 The audio input is a saved 48 kHz 7.1.4 programme on the Modal Volume
 `balag-render-artifacts-v1`. Use the **same Modal workspace and environment**
@@ -34,7 +49,7 @@ graph use its directory and handle ID. Inspection is local.
 
 ```sh
 mkdir -p .balag-cache
-uv run python -m balag.cli production atmos-request \
+uv run --locked balag atmos plan \
   --graph "$GRAPH" --handle-id "$GRAPH_HANDLE_ID" \
   --programme-id "$PROGRAMME_ID" --bucket "$BUCKET" \
   --output .balag-cache/atmos-request.json --json
@@ -51,7 +66,7 @@ The account number is deliberately fictitious. Do not submit this test request.
 
 ```sh
 mkdir -p .balag-cache
-uv run python -m balag.cli production atmos-request \
+uv run --locked balag atmos plan \
   --manifest ../balag-demos/cathedral-of-light/evidence/programme.json \
   --programme-id 6ce88ddea5f381fef301bbe37a9b08f163876dac70430dbbf1e36b9e06e0dfb4 \
   --bucket balag-atmos-000000000000-us-east-2 \
@@ -102,8 +117,8 @@ command checks the ledger and packages the engine without calling a provider.
 
 ```sh
 EXPORT="$PWD/.balag-cache/atmos-export"
-uv run python -m balag.cli production master-export-create \
-  --programme-id "$PROGRAMME_ID" --atmos-request .balag-cache/atmos-request.json \
+uv run --locked balag atmos create \
+  --request .balag-cache/atmos-request.json \
   --output "$EXPORT" --json
 ```
 
@@ -113,14 +128,14 @@ storage and transfer. The reservation is a cap. Check authorization, available
 budget and that prior audio workers have stopped before running it.
 
 ```sh
-uv run python -m balag.cli production master-export-run "$EXPORT" --handle-id "$EXPORT_ID" --json
+uv run --locked balag atmos run "$EXPORT" --handle-id "$EXPORT_ID" --json
 ```
 
 Keep the entire handle and its ID. To check status, use the following command.
 Omit `--live` for offline inspection.
 
 ```sh
-uv run python -m balag.cli production master-export-inspect "$EXPORT" --handle-id "$EXPORT_ID" --live --json
+uv run --locked balag atmos inspect "$EXPORT" --handle-id "$EXPORT_ID" --live --json
 ```
 
 If interrupted, recover with the same handle and run command only after the
@@ -133,7 +148,7 @@ When status reports `complete` and `official_media`, extract into a **new**
 directory outside the handle. This step needs no credentials or provider calls.
 
 ```sh
-uv run python -m balag.cli production master-export-extract "$EXPORT" \
+uv run --locked balag atmos extract "$EXPORT" \
   --handle-id "$EXPORT_ID" --output atmos-delivery --json
 ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,profile,sample_rate,duration atmos-delivery/*.mp4
 ```

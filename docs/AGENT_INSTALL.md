@@ -30,7 +30,7 @@ and [Grok Build plugins](https://docs.grok.com/build/agents-window/plugins).
 Install the SDK extra into the same isolated tool environment or checkout:
 
 ```sh
-uv tool install '/absolute/path/to/balag-1.0.0b1-py3-none-any.whl[mcp]'
+uv tool install '/absolute/path/to/balag-1.0.0b2-py3-none-any.whl[mcp]'
 # Source checkout alternative:
 uv sync --locked --no-dev --extra mcp
 ```

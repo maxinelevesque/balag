@@ -1,4 +1,4 @@
-# Status: 1.0.0 beta 1
+# Status: 1.0.0 beta 2
 
 ## Works today
 
@@ -12,7 +12,11 @@
   content-addressed caching, recovery and continuous 7.1.4 masters, plus 5.1 and
   stereo exports. The demo trilogy *Copper and Air* in
   [balag-demos](https://github.com/maxinelevesque/balag-demos) was rendered this way.
-- Optional Dolby Atmos delivery through **your own AWS MediaConvert** account.
+- [Saved-master Atmos delivery](AWS_ATMOS_SETUP.md) with `balag atmos`.
+  Beta 2 supports offline planning and extraction in the wheel. Git checkouts
+  can dispatch original-zero 7.1.4 programmes through Modal and your AWS
+  MediaConvert account. The new general workflow has offline validation.
+  Previous live encodes used the same codec profile on specific demo masters.
 
 ## Experimental or limited
 

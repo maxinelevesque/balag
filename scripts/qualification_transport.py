@@ -13,7 +13,7 @@ import stat
 import tarfile
 import tempfile
 
-from scripts import expanded_transport as transport
+from . import expanded_transport as transport
 
 MAX_FILES = 4096
 MAX_BYTES = transport.MAX_PACK_BYTES

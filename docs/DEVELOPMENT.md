@@ -45,12 +45,11 @@ optional; see [Atmos setup](AWS_ATMOS_SETUP.md).
 
 ## Saved-master exports
 
-Start from a completed graph or an authenticated programme manifest. For
-[Atmos delivery](AWS_ATMOS_SETUP.md), use `production atmos-request`, then
-`master-export-create` with the request. Only `master-export-run` dispatches
-the export. Keep the handle for `master-export-inspect` and offline
-`master-export-extract`. These commands need the engine checkout. Song sources
-and render metadata are separate from the audio saved on Modal.
+Start from a completed graph or authenticated programme manifest. See the
+[Atmos CLI](AWS_ATMOS_SETUP.md) for `balag atmos check`, `plan`, `create`, `run`,
+`inspect` and `extract`. Only `run` dispatches an export. The wheel supports
+offline planning, inspection and extraction. Use the committed engine checkout
+for capture and dispatch. The saved PCM stays on the original Modal Volume.
 
 ## Conventions
 

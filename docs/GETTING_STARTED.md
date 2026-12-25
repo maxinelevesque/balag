@@ -27,14 +27,15 @@ Choose one install source:
   different directory.
 - **Trusted wheel:** Download the wheel for the approved release and verify it
   against its published SHA256. Run
-  `uv tool install /absolute/path/to/balag-1.0.0b1-py3-none-any.whl`
+  `uv tool install /absolute/path/to/balag-1.0.0b2-py3-none-any.whl`
   and add the uv tool bin directory to PATH if needed. Check the actual wheel
   filename for the version you're installing. The package is available from
   source or a supplied wheel during release preparation.
 
-To capture remote production handles, use the CLI from a committed matching Git
-checkout. Capture archives the engine scripts from that repository; those scripts
-are outside the Python wheel. Keep the captured handle for subsequent recovery.
+The wheel includes [offline Atmos tools](AWS_ATMOS_SETUP.md) for planning,
+inspection and extraction. Run `balag atmos check --json` to see local capabilities.
+To capture and dispatch remote production handles use the CLI from a committed
+matching Git checkout. Keep each captured handle for subsequent recovery.
 
 `balag doctor --json` reports dependency discovery. `render_ready` checks
 the Python dependencies and the two programs above. The older `ready` field

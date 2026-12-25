@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "balag"
-version = "1.0.0b1"
+version = "1.0.0b2"
 description = "Agent-native electronic music production"
 readme = "README.md"
 license = "MIT AND GPL-3.0-or-later"
@@ -43,8 +43,29 @@ line-length = 100
 select = ["E4", "E7", "E9", "F"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/balag", "/native/circuits", "/native/mechanics", "/README.md", "/LICENSE", "/pyproject.toml"]
+include = ["/src/balag", "/native/circuits", "/native/mechanics", "/README.md", "/LICENSE", "/pyproject.toml",
+    "/uv.lock",
+    "/scripts/programme_atmos_upload.py",
+    "/scripts/programme_atmos_encoding.py",
+    "/scripts/master_programme_atmos_source.py",
+    "/scripts/atmos_upload_requirements.txt",
+    "/scripts/aws_atmos_content.py",
+    "/scripts/aws_atmos_pilot.py",
+    "/scripts/expanded_transport.py",
+    "/scripts/qualification_transport.py",
+]
 
 [tool.hatch.build.targets.wheel.force-include]
 "native/circuits" = "balag/native/circuits"
 "native/mechanics" = "balag/native/mechanics"
+
+# Offline saved-master planning and verification use the exact worker recipes.
+"uv.lock" = "balag_delivery/uv.lock"
+"scripts/programme_atmos_upload.py" = "balag_delivery/scripts/programme_atmos_upload.py"
+"scripts/programme_atmos_encoding.py" = "balag_delivery/scripts/programme_atmos_encoding.py"
+"scripts/master_programme_atmos_source.py" = "balag_delivery/scripts/master_programme_atmos_source.py"
+"scripts/atmos_upload_requirements.txt" = "balag_delivery/scripts/atmos_upload_requirements.txt"
+"scripts/aws_atmos_content.py" = "balag_delivery/scripts/aws_atmos_content.py"
+"scripts/aws_atmos_pilot.py" = "balag_delivery/scripts/aws_atmos_pilot.py"
+"scripts/expanded_transport.py" = "balag_delivery/scripts/expanded_transport.py"
+"scripts/qualification_transport.py" = "balag_delivery/scripts/qualification_transport.py"

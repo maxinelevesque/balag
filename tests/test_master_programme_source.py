@@ -126,7 +126,14 @@ class ProgrammeTests(unittest.TestCase):
         args.programme_id = key
         result = cli.dispatch(args)
         self.assertEqual(result["expected"]["selection"], [0, 8])
-        self.assertEqual(json.loads(output.read_text())["programme_id"], key)
+        spec = json.loads(output.read_text())
+        self.assertEqual(spec["programme_id"], key)
+        alternate = self.root / "alternate.json"
+        result = cli.dispatch(cli.parser().parse_args([
+            "atmos", "plan", "--manifest", str(self.root / "programme.json"),
+            "--programme-id", key, "--bucket", spec["bucket"], "--output", str(alternate)]))
+        self.assertEqual(spec, json.loads(alternate.read_text()))
+        self.assertEqual(result["request_id"], spec["id"])
 
     def test_standalone_pcm_read_needs_no_original_session(self):
         self.assertEqual(programme.read(self.root, expected_id=self.value["id"]), self.value)

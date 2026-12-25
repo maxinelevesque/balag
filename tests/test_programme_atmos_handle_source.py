@@ -71,6 +71,20 @@ class UploadHandleTests(unittest.TestCase):
         self.assertEqual(spec["expected"]["intent_id"], graph["intent_id"])
         self.assertEqual(json.loads(self.budget.read_text())["reservations"], {})
 
+    def test_atmos_create_rejects_upload_only_and_check_does_not_spend(self):
+        from balag import cli
+        path = self.root / "request.json"
+        path.write_text(json.dumps(self.spec))
+        with self.assertRaisesRegex(BalagError, "official request"):
+            cli.dispatch(cli.parser().parse_args([
+                "atmos", "create", "--request", str(path), "--output", str(self.root/"handle")]))
+        with patch.object(remote.controller, "_observe", side_effect=AssertionError("No query")), \
+                patch.object(remote.controller, "_launch", side_effect=AssertionError("No launch")), \
+                patch.object(remote, "ledger_path", return_value=self.budget):
+            result = cli.dispatch(cli.parser().parse_args(["atmos", "check", "--json"]))
+            self.assertTrue(result["offline_tools"])
+            self.assertEqual(json.loads(self.budget.read_text())["reservations"], {})
+
     def test_identity_check_reads_only_sts_and_returns_no_key_material(self):
         import ast
         source = (ROOT/'scripts/modal_atmos_identity.py').read_text()

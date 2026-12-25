@@ -28,9 +28,25 @@ def _save(root, name, value):
     save(root, name, value)
 
 
+def _delivery_module(name):
+    """Use the checkout recipes for captures and the matching wheel copies offline."""
+    from importlib import import_module
+
+    if (Path(__file__).resolve().parents[2] / "scripts" / (name + ".py")).is_file():
+        module = import_module("scripts." + name)
+    else:
+        try:
+            module = import_module("balag_delivery.scripts." + name)
+        except ModuleNotFoundError as error:
+            if error.name not in ("balag_delivery", "balag_delivery.scripts", "balag_delivery.scripts." + name):
+                raise
+            raise BalagError("Install a complete balag release or use the engine checkout.") from error
+    return module
+
+
 def plan_atmos(output, *, programme_id, bucket, manifest=None, graph=None, handle_id=None):
     """Prepare an official request from verified metadata without dispatch or reservation."""
-    from scripts.programme_atmos_upload import request
+    request = _delivery_module("programme_atmos_upload").request
 
     if (graph is None) == (manifest is None) or (graph is None) != (handle_id is None):
         raise BalagError("Choose --manifest alone or --graph with its --handle-id.")
@@ -56,7 +72,7 @@ def plan_atmos(output, *, programme_id, bucket, manifest=None, graph=None, handl
 
 def extract_atmos(directory, output, *, expected_id):
     """Publish only the authenticated MP4 in a fresh directory, entirely offline."""
-    from scripts.qualification_transport import unpack
+    unpack = _delivery_module("qualification_transport").unpack
 
     root, handle = _read(directory, expected_id)
     status = inspect(root, expected_id=expected_id)
@@ -81,6 +97,17 @@ def extract_atmos(directory, output, *, expected_id):
             "programme_id": handle["programme_id"]}
 
 
+def ledger_path():
+    checkout = controller.REPOSITORY
+    if (checkout / ".git").is_file():
+        import subprocess
+        common = subprocess.check_output(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            cwd=checkout, text=True).strip()
+        checkout = Path(common).parent
+    return checkout / ".balag-cache/aws-atmos-budget.json"
+
+
 def create(directory, output, *, expected_programme_id, atmos_request=None):
     if not programme._hash(expected_programme_id):
         raise BalagError("An external programme content identity is required.")
@@ -99,20 +126,13 @@ def create(directory, output, *, expected_programme_id, atmos_request=None):
     commit = controller._committed()
     extra = {}
     if atmos_request is not None:
-        from scripts.programme_atmos_upload import request
+        request = _delivery_module("programme_atmos_upload").request
         if (not isinstance(atmos_request, dict) or 'expected' not in atmos_request or 'bucket' not in atmos_request
                 or atmos_request != request(expected_programme_id, atmos_request['expected'], atmos_request['bucket'],
                                             official=atmos_request.get('delivery') == 'official-atmos')
                 or directory is not None):
             raise BalagError('Atmos input upload requires an exact request and an already saved remote programme.')
-        checkout = controller.REPOSITORY
-        if (checkout / ".git").is_file():
-            import subprocess
-            common = subprocess.check_output(
-                ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                cwd=checkout, text=True).strip()
-            checkout = Path(common).parent
-        budget = checkout / ".balag-cache/aws-atmos-budget.json"
+        budget = ledger_path()
         _budget(budget)
         extra = {'atmos_request':atmos_request, 'budget_path':os.path.relpath(budget, output)}
     with tempfile.TemporaryDirectory(prefix=".programme-remote-", dir=output.parent) as folder:
@@ -237,7 +257,7 @@ def _closed_return(root, attempt, commit, validate):
     path = root / f"attempt-{attempt['index']:03d}-return.tar.gz"
     if not path.exists() and not path.is_symlink():
         return None
-    from scripts.qualification_transport import unpack
+    unpack = _delivery_module("qualification_transport").unpack
 
     fact = jobs._hash_file(path, maximum=128 * 1024**2)
     with tempfile.TemporaryDirectory(prefix=".production-return-", dir=root) as folder:

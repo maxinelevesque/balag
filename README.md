@@ -23,8 +23,9 @@ balag docs --json
 - **Render and review.** Use the [production workflow](docs/PRODUCTION_WORKFLOW.md)
   for durable jobs and the [processed-spatial execution guide](docs/SPATIAL_PROCESSED_EXECUTION.md)
   for established spatial worker and recovery commands.
-- **Deliver Dolby Atmos.** From a Git checkout, [plan a saved-master export](docs/AWS_ATMOS_SETUP.md)
-  with `balag production atmos-request`. Encoding uses Modal and AWS MediaConvert.
+- **Deliver Dolby Atmos.** Run `balag atmos check --json` and follow the
+  [saved-master workflow](docs/AWS_ATMOS_SETUP.md). Plan and extract offline
+  with the wheel. Capture and dispatch from a Git checkout using Modal and AWS MediaConvert.
 - **Look up a contract.** Use `balag --help`, `balag NOUN VERB --help` and
   `balag schema --json`. The [source reference](docs/SOURCE.md) covers TOML
   semantics, and the [patch catalog](docs/PATCH_CATALOG.md) covers pinned recipes.
