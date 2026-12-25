@@ -43,7 +43,36 @@ this repository: capture archives the engine scripts from that commit.
 Modal and AWS usage are billed to your own accounts. Atmos delivery is
 optional; see [Atmos setup](AWS_ATMOS_SETUP.md).
 
+## Compiled production handles
+
+From a committed engine checkout, supply a processed spatial session, its
+recorded ID and the exact unrendered source job intended for that session.
+Choose a new directory for `GRAPH`. Capture packages the inputs locally.
+
+```sh
+uv run --locked balag production graph-create "$SESSION" --session-id "$SESSION_ID" \
+  --source-job "$SOURCE_JOB" --compiled --output "$GRAPH" --json
+```
+
+Keep the returned `handle_id` as `GRAPH_HANDLE_ID`. Inspection reads local
+metadata. The run command can incur Modal charges. Check your allocation and
+the previous app's status before dispatch.
+
+```sh
+uv run --locked balag production graph-inspect "$GRAPH" --handle-id "$GRAPH_HANDLE_ID" --json
+uv run --locked balag production graph-run "$GRAPH" --handle-id "$GRAPH_HANDLE_ID" --json
+```
+
+Once complete, keep the graph directory, its ID and the returned
+`programme.programme_id`. You can pass these directly to `balag atmos plan`.
+The saved master stays in the workspace that rendered it.
+
 ## Saved-master exports
+
+For an ordinary export from a saved remote programme, capture with
+`balag production master-export-create --programme-id "$PROGRAMME_ID" --output "$EXPORT" --json`.
+Use `master-export-inspect` and `master-export-run` with the export directory
+and its own `--handle-id`. The latter can incur Modal charges.
 
 Start from a completed graph or authenticated programme manifest. See the
 [Atmos CLI](AWS_ATMOS_SETUP.md) for `balag atmos check`, `plan`, `create`, `run`,

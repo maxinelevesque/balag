@@ -50,6 +50,17 @@ def make_picture(frames, path):
     return {'frames':count,'fps':24,'file':jobs._hash_file(path,maximum=16*1024**2)}
 
 
+def recipe_hashes():
+    """Verify the files used to pin a request are present in this installation."""
+    return {
+        'converter_sha256':hashlib.sha256(Path(source.__file__).read_bytes()).hexdigest(),
+        'delivery_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'dependencies_sha256':hashlib.sha256((Path(__file__).resolve().parents[1]/'uv.lock').read_bytes()).hexdigest(),
+        'upload_dependencies_sha256':hashlib.sha256(Path(__file__).with_name('atmos_upload_requirements.txt').read_bytes()).hexdigest(),
+        'encoder_sha256':hashlib.sha256(Path(__file__).with_name('programme_atmos_encoding.py').read_bytes()).hexdigest(),
+    }
+
+
 def request(programme_id, expected, bucket, *, official=False):
     if (not isinstance(programme_id, str) or re.fullmatch('[a-f0-9]{64}', programme_id) is None
             or not isinstance(bucket, str) or re.fullmatch(r'balag-atmos-[0-9]{12}-us-east-2', bucket) is None
@@ -69,11 +80,7 @@ def request(programme_id, expected, bucket, *, official=False):
         official_atmos_stem(programme_id, expected)
     return jobs._seal({'contract':CONTRACT, 'programme_id':programme_id, 'expected':expected,
         'delivery':'official-atmos' if official else 'source-inputs',
-        'bucket':bucket, 'converter_sha256':hashlib.sha256(Path(source.__file__).read_bytes()).hexdigest(),
-        'delivery_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        'dependencies_sha256':hashlib.sha256((Path(__file__).resolve().parents[1]/'uv.lock').read_bytes()).hexdigest(),
-        'upload_dependencies_sha256':hashlib.sha256(Path(__file__).with_name('atmos_upload_requirements.txt').read_bytes()).hexdigest(),
-        'encoder_sha256':hashlib.sha256(Path(__file__).with_name('programme_atmos_encoding.py').read_bytes()).hexdigest(),
+        'bucket':bucket, **recipe_hashes(),
         'picture_recipe':'black-320x180-24fps-v1'}, 'id')
 
 

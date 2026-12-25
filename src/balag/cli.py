@@ -853,6 +853,13 @@ def parser():
 
 
 def dispatch(args):
+    if args.command in ("atmos", "production"):
+        # Editable console entry points add src/, but worker capture also
+        # needs the scripts from that same engine checkout, wherever invoked.
+        root = Path(__file__).resolve().parents[2]
+        if (root / ".git").exists() and (root / "scripts/expanded_transport.py").is_file():
+            if str(root) not in sys.path:
+                sys.path.insert(0, str(root))
     if args.command == 'cache':
         from . import render_cache_retention as retention
         from .render_calls import save
@@ -1700,6 +1707,7 @@ def dispatch(args):
                          "performance": "docs/PERFORMANCE.md",
                          "feedback": "docs/FEEDBACK.md",
                          "production_workflow": "docs/PRODUCTION_WORKFLOW.md",
+                         "atmos": "docs/AWS_ATMOS_SETUP.md",
                          "render_compiler": "docs/RENDER_COMPILER.md",
                          "production_recovery": "docs/PRODUCTION_RECOVERY.md",
                          "production_sessions": "docs/PRODUCTION_SESSIONS.md",

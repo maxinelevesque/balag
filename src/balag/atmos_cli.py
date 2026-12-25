@@ -1,6 +1,6 @@
 """One Atmos workflow over the existing saved-master controller. No SDK imports."""
 import shutil
-import sys
+from subprocess import CalledProcessError
 
 from . import __version__
 from .bounded_io import read_json
@@ -48,8 +48,8 @@ def check(remote, checkout):
     issues = []
     commit = None
     ledger = "unavailable"
-    for module in ("programme_atmos_upload", "qualification_transport"):
-        remote._delivery_module(module)
+    remote._delivery_module("programme_atmos_upload").recipe_hashes()
+    remote._delivery_module("qualification_transport")
     if not checkout:
         issues.append("Use a committed balag Git checkout to capture and dispatch workers.")
     else:
@@ -58,7 +58,7 @@ def check(remote, checkout):
             from scripts.dev import preflight
             preflight(production_remote.REPOSITORY, "scripts/modal_master_programme.py",
                       ("scripts/atmos_upload_requirements.txt", "scripts/programme_atmos_encoding.py"))
-        except (OSError, ValueError, BalagError) as exc:
+        except (OSError, ValueError, BalagError, CalledProcessError) as exc:
             issues.append(str(exc))
         try:
             budget = remote._budget(remote.ledger_path())
@@ -67,7 +67,7 @@ def check(remote, checkout):
             ledger = "available" if remaining >= 200 else "insufficient"
             if remaining < 200:
                 issues.append("The shared ledger has less than one reservation available.")
-        except (OSError, ValueError, BalagError):
+        except (OSError, ValueError, BalagError, CalledProcessError):
             issues.append("Shared ledger missing or incompatible. Reconcile with the account owner.")
     if not shutil.which("uv"):
         issues.append("Install uv for Modal dispatch.")
@@ -84,8 +84,6 @@ def dispatch(args):
     action = args.action if dedicated else (
         "plan" if args.action == "atmos-request" else args.action.removeprefix("master-export-"))
     checkout = (REPOSITORY / "scripts/modal_master_programme.py").is_file() and (REPOSITORY / ".git").exists()
-    if checkout and str(REPOSITORY) not in sys.path:
-        sys.path.insert(0, str(REPOSITORY))
     if action == "check":
         return check(remote, checkout)
     if action == "plan":

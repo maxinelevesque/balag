@@ -85,6 +85,15 @@ class UploadHandleTests(unittest.TestCase):
             self.assertTrue(result["offline_tools"])
             self.assertEqual(json.loads(self.budget.read_text())["reservations"], {})
 
+    def test_check_handles_malformed_ledger_without_changing_it(self):
+        from balag import cli
+        self.budget.write_text("[]")
+        with patch.object(remote, "ledger_path", return_value=self.budget):
+            result = cli.dispatch(cli.parser().parse_args(["atmos", "check", "--json"]))
+        self.assertEqual(result["ledger"], "unavailable")
+        self.assertFalse(result["local_dispatch_checks_pass"])
+        self.assertEqual(self.budget.read_text(), "[]")
+
     def test_identity_check_reads_only_sts_and_returns_no_key_material(self):
         import ast
         source = (ROOT/'scripts/modal_atmos_identity.py').read_text()

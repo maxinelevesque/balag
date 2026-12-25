@@ -196,7 +196,7 @@ def _budget(path):
     path = Path(path)
     _directory(path.parent)
     value = read_json(path, MAX_METADATA)
-    if (value.get('ceiling_us_cents') != 1000 or not isinstance(value.get('reservations'), dict)
+    if (not isinstance(value, dict) or value.get('ceiling_us_cents') != 1000 or not isinstance(value.get('reservations'), dict)
             or any(not isinstance(row, dict) or type(row.get('us_cents')) is not int
                    or not 50 <= row['us_cents'] <= 1000 for row in value['reservations'].values())
             or sum(row['us_cents'] for row in value['reservations'].values()) > 1000):

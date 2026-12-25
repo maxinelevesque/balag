@@ -29,6 +29,8 @@ jobs:
       - run: uv sync --locked
       - name: Ruff and source suites
         run: uv run python scripts/dev.py check
+      - name: Check graph worker dependencies without a provider
+        run: uv run python scripts/dev.py preflight --worker scripts/modal_processed_graph_job.py --timeout 1800
       - name: Check saved-master worker dependencies without a provider
         run: uv run python scripts/dev.py preflight --worker scripts/modal_master_programme.py --require scripts/programme_atmos_encoding.py --require scripts/atmos_upload_requirements.txt --timeout 1800
 

@@ -8,6 +8,7 @@ Choose the entry point for the artifact you have:
 | Existing job; protected source revision or comparison | The recipes below |
 | Processed spatial session plus its intended unrendered source job | [Compiled production handles](DEVELOPMENT.md#compiled-production-handles): `graph-create --compiled`, then `graph-inspect` / `graph-run` |
 | Completed saved master; new delivery without rendering the composition | [Saved-master exports](DEVELOPMENT.md#saved-master-exports): `master-export-create`, then `master-export-inspect` / `master-export-run` |
+| Saved 7.1.4 programme on Modal | [Dolby Atmos delivery](AWS_ATMOS_SETUP.md) through `balag atmos` with AWS MediaConvert |
 | Retained ordinary audition handle or checkpoint | [Audition recovery](PRODUCTION_RECOVERY.md) |
 
 Use the commands for the handle family that created the artifact. A compiled
