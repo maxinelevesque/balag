@@ -40,6 +40,17 @@ research_only = unittest.skipUnless(RESEARCH, "needs the private research record
 
 
 class ExpandedTransportSourceTests(unittest.TestCase):
+    def test_worker_capture_includes_wheel_licenses_and_packaged_inputs(self):
+        import tomllib
+
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        required = project["project"]["license-files"]
+        includes = project["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
+        for filename in [*required, *includes]:
+            with self.subTest(filename=filename):
+                self.assertTrue((ROOT / filename).exists())
+                self.assertIn(Path(filename).parts[0], transport.RUNTIME_INPUTS)
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

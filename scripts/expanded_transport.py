@@ -79,7 +79,7 @@ def validate_request(commit, project, preview_bars, mode):
 SOURCE_INVENTORY = 'balag-source-package.json'
 # Runtime is deliberately independent of accumulated compositions and reports.
 # All helper code is small and includes transitive script imports/build metadata.
-RUNTIME_INPUTS = ('pyproject.toml', 'uv.lock', 'README.md', 'src', 'native', 'scripts')
+RUNTIME_INPUTS = ('pyproject.toml', 'uv.lock', 'README.md', 'LICENSE', 'src', 'native', 'scripts')
 MAX_INVENTORY_BYTES = 2 * 1024 * 1024
 MAX_TREE_BYTES = 2 * 1024 * 1024
 
