@@ -15,7 +15,7 @@ import time
 
 from balag import jobs
 from balag.authoring import _directory
-from balag.spatial_review_policy import TRILOGY_DEMO_FULL_INTENTS
+from balag.spatial_review_policy import official_atmos_stem
 from scripts import aws_atmos_pilot as pilot, programme_atmos_upload as inputs
 from scripts.aws_atmos_content import put_content
 
@@ -24,12 +24,8 @@ def request(spec, uploaded):
     """Reuse the audible pilot's static CBI16 profile with exact owned inputs."""
     if spec.get('delivery') != 'official-atmos' or uploaded.get('request_id') != spec['id']:
         raise ValueError('Official encoding requires its explicit captured delivery request.')
-    intent = spec['expected']['intent_id']
-    if intent not in TRILOGY_DEMO_FULL_INTENTS:
-        raise ValueError('Official demo encoding requires an admitted complete movement.')
-    movement, frames = TRILOGY_DEMO_FULL_INTENTS[intent]
-    if spec['expected']['selection'] != [0,frames]:
-        raise ValueError('Official demo encoding requires its complete original clock.')
+    stem = official_atmos_stem(spec['programme_id'], spec['expected'])
+    frames = spec['expected']['selection'][1]
     inputs._check_prepared(uploaded['prepared'],spec)
     account = spec['bucket'].split('-')[2]
     job, bucket = pilot.request(account)
@@ -49,7 +45,7 @@ def request(spec, uploaded):
     last = (frames*24+47999)//48000-1
     item['InputClippings'][0]['EndTimecode'] = f'00:{last//1440:02}:{last//24%60:02}:{last%24:02}'
     destination = ('s3://'+bucket+'/output/programme-'+spec['id']
-                   +'/Copper-and-Air-'+movement+'-beta1-Atmos')
+                   +'/'+stem)
     job['Settings']['OutputGroups'][0]['OutputGroupSettings']['FileGroupSettings']['Destination'] = destination
     token = jobs.digest(job['Settings'])
     job.update(ClientRequestToken=token,UserMetadata={'balag_intent':token,

@@ -56,7 +56,10 @@ interfaces with Modal as one adapter, plus a local self-host backend.
 Immersive pieces render to a 7.1.4 master. balag exports open formats itself
 (multichannel masters, 5.1 E-AC-3 MP4, a declared stereo fold). Dolby Atmos
 delivery is an **optional AWS MediaConvert backend** using your own AWS account;
-see [Atmos setup](AWS_ATMOS_SETUP.md). balag does not ship its own Atmos encoder.
+see [Atmos setup](AWS_ATMOS_SETUP.md). Official delivery binds an original-zero
+saved programme to its verified source, scene, intent and exact clock. A new
+composition requires no edit to the demo list. Planning and extraction are offline.
+Dispatch uses a single existing budget ledger and resumable export handle. balag does not ship its own Atmos encoder.
 
 ## Licensing
 

@@ -72,3 +72,34 @@ def surround_filename(intent_id, *, streamed):
     if intent_id in HONEY_IMMERSIVE_INTENTS:
         return "Honey-in-the-Wiring-full-rear-open-surround.mp4" if streamed else "Honey-in-the-Wiring-refined-bars41-56-surround.mp4"
     raise ValueError("Unknown frozen immersive filename")
+
+
+# Delivery naming is independent of the frozen audition and resource policies.
+OFFICIAL_ATMOS_OUTPUTS = {
+    **{key: (f"Copper-and-Air-{movement}-beta1-Atmos", frames)
+       for key, (movement, frames) in TRILOGY_DEMO_FULL_INTENTS.items()},
+    "271128c764ad514187dc3a169c83a9b34b20fbaf634842349bd7e17829aef14f":
+        ("Cathedral-of-Light-Atmos", 8960000),
+    "d1c3b96ed30ebf6a9728cb8f57330251f45c4dc535f9a3e906830510f9ac7741":
+        ("Cathedral-of-Light-Confluence-Atmos", 10240000),
+}
+
+
+def official_atmos_stem(programme_id, expected):
+    """One output per saved programme. Never interpolate user-supplied filenames."""
+    import re
+
+    intent, selection = expected["intent_id"], expected["selection"]
+    if (not isinstance(programme_id, str) or not re.fullmatch("[0-9a-f]{64}", programme_id)
+            or not isinstance(selection, list) or len(selection) != 2
+            or any(type(x) is not int for x in selection)
+            or selection[0] != 0 or selection[1] <= 0):
+        raise ValueError("Official Atmos requires an original-zero saved programme.")
+    if intent in OFFICIAL_ATMOS_OUTPUTS:
+        stem, frames = OFFICIAL_ATMOS_OUTPUTS[intent]
+        if selection[1] != frames:
+            raise ValueError("Official demo encoding requires its complete original clock.")
+        return stem
+    if intent in IMMERSIVE_REVIEW_INTENTS and tuple(selection) != immersive_clock(intent):
+        raise ValueError("Frozen review selection differs from its original clock.")
+    return f"Balag-{programme_id}-Atmos"

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import tempfile
 
 from . import production_remote as controller, jobs, master_programme as programme
@@ -13,6 +14,7 @@ from .bounded_io import read_json
 from .errors import BalagError
 from .job_transport import _publish_new
 from .spatial_master_stage import seal
+from .spatial_review_policy import official_atmos_stem
 
 CONTRACT = "master-programme-remote-v1"
 UPLOAD_CONTRACT = "master-programme-remote-v2"
@@ -24,6 +26,59 @@ def _save(root, name, value):
     from .processed_session_wire import save
 
     save(root, name, value)
+
+
+def plan_atmos(output, *, programme_id, bucket, manifest=None, graph=None, handle_id=None):
+    """Prepare an official request from verified metadata without dispatch or reservation."""
+    from scripts.programme_atmos_upload import request
+
+    if (graph is None) == (manifest is None) or (graph is None) != (handle_id is None):
+        raise BalagError("Choose --manifest alone or --graph with its --handle-id.")
+    if manifest is not None:
+        value = programme._validate(read_json(manifest, programme.MAX_METADATA), programme_id)
+        intent_id = value["intent_id"]
+    else:
+        from . import production_graph_remote
+        status = production_graph_remote.inspect(graph, expected_id=handle_id)
+        if not status["complete"] or status["programme"]["programme_id"] != programme_id:
+            raise BalagError("Require a completed graph with the expected programme ID.")
+        value, intent_id = status["programme"], status["intent_id"]
+    expected = {k: value[k] for k in ("source_id", "scene_id", "selection")}
+    expected["intent_id"] = intent_id
+    spec = request(programme_id, expected, bucket, official=True)
+    with Path(output).open("x") as stream:
+        json.dump(spec, stream, indent=2)
+        stream.write("\n")
+    return {"request_id": spec["id"], "programme_id": programme_id, "expected": expected,
+            "file": official_atmos_stem(programme_id, expected) + ".mp4",
+            "request_path": str(output), "scope": "Offline request only. No reservation or submission."}
+
+
+def extract_atmos(directory, output, *, expected_id):
+    """Publish only the authenticated MP4 in a fresh directory, entirely offline."""
+    from scripts.qualification_transport import unpack
+
+    root, handle = _read(directory, expected_id)
+    status = inspect(root, expected_id=expected_id)
+    if not status["complete"] or "official_media" not in status:
+        raise BalagError("A completed official Atmos export is required.")
+    output = Path(os.path.abspath(output))
+    _directory(output.parent)
+    if output.exists() or output.is_symlink() or output.is_relative_to(root):
+        raise BalagError("Choose a new output directory outside the export handle.")
+    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+        extracted = Path(folder) / "return"
+        unpack(status["return_archive"], extracted, handle["source_commit"])
+        result = _validate_result(extracted / "attempt.json", handle)
+        media = status["official_media"]
+        if result["official_media"] != media or result["official_atmos"]["job"] != status["official_job"]:
+            raise BalagError("Returned media or job differs from the completed handle.")
+        staged = Path(folder) / "delivery"
+        staged.mkdir()
+        shutil.move(extracted / media["file"], staged / media["file"])
+        _publish_new(staged, output)
+    return {"media_path": str(output / media["file"]), "official_media": media,
+            "programme_id": handle["programme_id"]}
 
 
 def create(directory, output, *, expected_programme_id, atmos_request=None):
@@ -50,7 +105,14 @@ def create(directory, output, *, expected_programme_id, atmos_request=None):
                                             official=atmos_request.get('delivery') == 'official-atmos')
                 or directory is not None):
             raise BalagError('Atmos input upload requires an exact request and an already saved remote programme.')
-        budget = controller.REPOSITORY/'.balag-cache/aws-atmos-budget.json'
+        checkout = controller.REPOSITORY
+        if (checkout / ".git").is_file():
+            import subprocess
+            common = subprocess.check_output(
+                ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                cwd=checkout, text=True).strip()
+            checkout = Path(common).parent
+        budget = checkout / ".balag-cache/aws-atmos-budget.json"
         _budget(budget)
         extra = {'atmos_request':atmos_request, 'budget_path':os.path.relpath(budget, output)}
     with tempfile.TemporaryDirectory(prefix=".programme-remote-", dir=output.parent) as folder:
@@ -198,10 +260,8 @@ def _validate_result(path, handle, *, verify_media=True):
     if upload and handle['atmos_request'].get('delivery') == 'official-atmos':
         official = jobs._unseal(value.get('official_atmos',{}),'id')
         spec = handle['atmos_request']
-        from .spatial_review_policy import TRILOGY_DEMO_FULL_INTENTS
-        movement = TRILOGY_DEMO_FULL_INTENTS[spec['expected']['intent_id']][0]
-        location = ('s3://'+spec['bucket']+'/output/programme-'+spec['id']
-                    +'/Copper-and-Air-'+movement+'-beta1-Atmos.mp4')
+        stem = official_atmos_stem(spec['programme_id'], spec['expected'])
+        location = 's3://'+spec['bucket']+'/output/programme-'+spec['id']+'/'+stem+'.mp4'
         job = official.get('job',{})
         if (official.get('contract') != 'saved-master-official-atmos-v1'
                 or official.get('request_id') != spec['id']

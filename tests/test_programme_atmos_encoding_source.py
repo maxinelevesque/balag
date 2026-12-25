@@ -15,9 +15,10 @@ from scripts import master_programme_atmos_source as source
 from test_aws_atmos_content_source import BUCKET, Error
 
 
-def fixture():
-    intent = next(iter(TRILOGY_DEMO_FULL_INTENTS))
-    frames = TRILOGY_DEMO_FULL_INTENTS[intent][1]
+def fixture(intent=None, frames=None):
+    if intent is None:
+        intent = next(iter(TRILOGY_DEMO_FULL_INTENTS))
+        frames = TRILOGY_DEMO_FULL_INTENTS[intent][1]
     spec = upload.request('d'*64,{'source_id':'a'*64,'scene_id':'b'*64,
         'intent_id':intent,'selection':[0,frames]},BUCKET,official=True)
     audio = jobs._seal({'contract':source.CONTRACT,'programme_id':spec['programme_id'],
@@ -114,6 +115,26 @@ class EncodingTests(unittest.TestCase):
         self.assertEqual(settings['Eac3AtmosSettings']['CodingMode'],'CODING_MODE_7_1_4')
         self.assertIn(self.spec['id'],uri)
         self.assertEqual(request['UserMetadata']['balag_programme'],self.spec['programme_id'])
+
+    def test_custom_programme_and_confluence_use_their_own_clocks(self):
+        confluence = "d1c3b96ed30ebf6a9728cb8f57330251f45c4dc535f9a3e906830510f9ac7741"
+        for intent, frames, name, end in (
+            (confluence, 10240000, "Cathedral-of-Light-Confluence-Atmos.mp4", "00:03:33:07"),
+            ("c"*64, 48001, "Balag-" + "d"*64 + "-Atmos.mp4", "00:00:01:00"),
+        ):
+            self.spec, self.upload = fixture(intent, frames)
+            self.store = Store(self.upload["objects"])
+            self.client.jobs.clear()
+            job, uri = encoding.request(self.spec, self.upload)
+            self.assertTrue(uri.endswith("/" + name))
+            self.assertEqual(job["Settings"]["Inputs"][0]["InputClippings"][0]["EndTimecode"], end)
+            self.assertEqual(self.encode()["output_uri"], uri)
+        self.assertEqual(self.client.creates, 2)
+        for intent, selection in ((confluence, [0, 8960000]), ("c"*64, [1, 48000]),
+                                  ("c"*64, [0, 28800000])):
+            with self.assertRaises(ValueError):
+                upload.request("d"*64, {**self.spec["expected"], "intent_id": intent,
+                                       "selection": selection}, BUCKET, official=True)
 
     def test_success_and_warm_resume_create_once_and_need_no_local_audio(self):
         first = self.encode()

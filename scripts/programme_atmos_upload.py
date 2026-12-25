@@ -65,10 +65,8 @@ def request(programme_id, expected, bucket, *, official=False):
     if type(official) is not bool:
         raise ValueError('Select an explicit boolean official encoding policy.')
     if official:
-        from balag.spatial_review_policy import TRILOGY_DEMO_FULL_INTENTS
-        if (expected['intent_id'] not in TRILOGY_DEMO_FULL_INTENTS
-                or selection != [0,TRILOGY_DEMO_FULL_INTENTS[expected['intent_id']][1]]):
-            raise ValueError('Official beta delivery requires one admitted complete movement.')
+        from balag.spatial_review_policy import official_atmos_stem
+        official_atmos_stem(programme_id, expected)
     return jobs._seal({'contract':CONTRACT, 'programme_id':programme_id, 'expected':expected,
         'delivery':'official-atmos' if official else 'source-inputs',
         'bucket':bucket, 'converter_sha256':hashlib.sha256(Path(source.__file__).read_bytes()).hexdigest(),

@@ -47,6 +47,30 @@ class UploadHandleTests(unittest.TestCase):
         shutil.copyfile(ROOT/'scripts/aws_atmos_pilot.py',engine/'scripts/aws_atmos_pilot.py')
         return engine
 
+    def test_offline_plan_binds_completed_graph_without_reserving(self):
+        from balag import production_graph_remote
+        graph = {"complete": True, "intent_id": "c"*64, "programme": {
+            "source_id": "a"*64, "scene_id": "b"*64, "selection": [0, 48000],
+            "programme_id": "d"*64}}
+        path = self.root / "request.json"
+        args = dict(graph=self.root, handle_id="f"*64, programme_id="d"*64, bucket=self.spec["bucket"])
+        with patch.object(production_graph_remote, "inspect", return_value=graph) as inspect:
+            with self.assertRaises(BalagError):
+                remote.plan_atmos(path, **dict(args, programme_id="e"*64))
+            graph["complete"] = False
+            with self.assertRaises(BalagError):
+                remote.plan_atmos(path, **args)
+            graph["complete"] = True
+            result = remote.plan_atmos(path, **args)
+            inspect.assert_called_with(self.root, expected_id="f"*64)
+            with self.assertRaises(FileExistsError):
+                remote.plan_atmos(path, **args)
+        spec = json.loads(path.read_text())
+        self.assertEqual(result["request_id"], spec["id"])
+        self.assertEqual(spec["delivery"], "official-atmos")
+        self.assertEqual(spec["expected"]["intent_id"], graph["intent_id"])
+        self.assertEqual(json.loads(self.budget.read_text())["reservations"], {})
+
     def test_identity_check_reads_only_sts_and_returns_no_key_material(self):
         import ast
         source = (ROOT/'scripts/modal_atmos_identity.py').read_text()
@@ -203,10 +227,10 @@ class UploadHandleTests(unittest.TestCase):
         self.assertEqual(len(observed),1)
         self.assertEqual(sum(r['us_cents'] for r in json.loads(self.budget.read_text())['reservations'].values()),200)
 
-    def official_fixture(self):
+    def official_fixture(self, *binding):
         from test_programme_atmos_encoding_source import fixture
         from scripts.programme_atmos_encoding import request as encoding_request
-        self.spec, upload = fixture()
+        self.spec, upload = fixture(*binding)
         root, handle = self.capture()
         request, uri = encoding_request(self.spec,upload)
         official = {'contract':'saved-master-official-atmos-v1','request_id':self.spec['id'],
@@ -239,7 +263,7 @@ class UploadHandleTests(unittest.TestCase):
 
     def test_official_received_archive_recovers_and_inspects_without_a_duplicate_mp4(self):
         from scripts.qualification_transport import pack
-        root, handle, value, media = self.official_fixture()
+        root, handle, value, media = self.official_fixture("c"*64, 48001)
         output = self.root/'official-return'
         output.mkdir()
         shutil.move(media,output/media.name)
@@ -259,6 +283,12 @@ class UploadHandleTests(unittest.TestCase):
             self.assertEqual(status['official_media'],value['official_media'])
             self.assertTrue(remote.inspect(root,expected_id=handle['id'])['complete'])
             self.assertTrue(remote.run(root,expected_id=handle['id'])['complete'])
+            target = self.root / "published"
+            delivery = remote.extract_atmos(root, target, expected_id=handle["id"])
+            self.assertEqual(list(target.iterdir()), [Path(delivery["media_path"])])
+            self.assertEqual(jobs._hash_file(target/media.name)["sha256"], value["official_media"]["sha256"])
+            with self.assertRaises(BalagError):
+                remote.extract_atmos(root, target, expected_id=handle["id"])
             record = root/'attempt-001.json'
             original = json.loads(record.read_text())
             body = {k:v for k,v in original.items() if k not in ('id','result_digest')}

@@ -108,6 +108,26 @@ class ProgrammeTests(unittest.TestCase):
         self.write(value)
         return value["id"]
 
+    def test_atmos_cli_plans_from_anchored_metadata_without_pcm_or_provider(self):
+        from balag import cli
+        self.value["selection"] = [0, 8]
+        key = self.reseal(self.value)
+        for chunk in (self.root / "chunks").iterdir():
+            chunk.unlink()
+        output = self.root / "request.json"
+        args = cli.parser().parse_args([
+            "production", "atmos-request", "--manifest", str(self.root / "programme.json"),
+            "--programme-id", key, "--bucket", "balag-atmos-000000000000-us-east-2",
+            "--output", str(output), "--json"])
+        args.programme_id = "0"*64
+        with self.assertRaises(BalagError):
+            cli.dispatch(args)
+        self.assertFalse(output.exists())
+        args.programme_id = key
+        result = cli.dispatch(args)
+        self.assertEqual(result["expected"]["selection"], [0, 8])
+        self.assertEqual(json.loads(output.read_text())["programme_id"], key)
+
     def test_standalone_pcm_read_needs_no_original_session(self):
         self.assertEqual(programme.read(self.root, expected_id=self.value["id"]), self.value)
         self.assertEqual(programme.inspect(self.root, expected_id=self.value["id"])["chunks"], 2)

@@ -641,6 +641,18 @@ def parser():
             item.add_argument('--live', action='store_true')
         else:
             item.add_argument('--controller-commit', help='Explicit compiled controller repair; preserve the captured music engine and execution')
+    item = common(production_actions.add_parser('atmos-request', help='Prepare an official AWS Atmos request offline from a saved 7.1.4 programme'))
+    source = item.add_mutually_exclusive_group(required=True)
+    source.add_argument('--manifest', help='Saved programme.json metadata, no PCM required')
+    source.add_argument('--graph', help='Completed production graph handle directory')
+    item.add_argument('--handle-id', help='Required with --graph')
+    item.add_argument('--programme-id', required=True)
+    item.add_argument('--bucket', required=True, help='Configured balag Atmos scratch bucket')
+    item.add_argument('--output', required=True, help='New request JSON file')
+    item = common(production_actions.add_parser('master-export-extract', help='Extract a completed Atmos MP4 offline into a new directory'))
+    item.add_argument('directory')
+    item.add_argument('--handle-id', required=True)
+    item.add_argument('--output', required=True)
     item = common(production_actions.add_parser('master-export-create', help='Pin an independent saved-master export; optional first programme upload'))
     item.add_argument('directory', nargs='?')
     item.add_argument('--programme-id', required=True)
@@ -1143,6 +1155,24 @@ def dispatch(args):
         return workbench.comparison_plan(args.directory, args.cell,
             read_json(args.input, workbench.MAX_SPEC), max_bytes=args.max_bytes)
     if args.command == "production":
+        if args.action in ("atmos-request", "master-export-extract", "master-export-create",
+                           "master-export-run", "master-export-inspect"):
+            # The worker closure is pinned to a Git checkout, outside the Python wheel.
+            checkout = Path(__file__).resolve().parents[2]
+            if (not (checkout / "scripts/programme_atmos_upload.py").is_file()
+                    and args.action in ("atmos-request", "master-export-extract", "master-export-create",
+                                        "master-export-run")):
+                raise BalagError("Saved-master delivery requires the balag Git checkout. "
+                                 "Run uv run python -m balag.cli there. See docs/AWS_ATMOS_SETUP.md.")
+            if str(checkout) not in sys.path:
+                sys.path.insert(0, str(checkout))
+        if args.action == "atmos-request":
+            from .production_programme_remote import plan_atmos
+            return plan_atmos(args.output, programme_id=args.programme_id, bucket=args.bucket,
+                              manifest=args.manifest, graph=args.graph, handle_id=args.handle_id)
+        if args.action == "master-export-extract":
+            from .production_programme_remote import extract_atmos
+            return extract_atmos(args.directory, args.output, expected_id=args.handle_id)
         if args.action.startswith('graph-'):
             from . import production_graph_remote as remote
             if args.action.endswith('create'):
